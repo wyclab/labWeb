@@ -665,84 +665,202 @@ html[data-theme="dark"] .title-gradient {
   background: var(--border-subtle);
 }
 
-/* ---------- Pure Open-Space Floating 3D Dyson Sphere ---------- */
-.hero-dyson-wrap {
+/* ---------- Pure 3D Floating Typography: 667667.xyz ---------- */
+.hero-wordmark-wrap {
   display: flex;
   justify-content: center;
   align-items: center;
-  position: relative;
+  min-height: 320px;
 }
 
-.dyson-stage {
+.wordmark-scene {
   position: relative;
-  width: 100%;
-  max-width: 560px;
-  aspect-ratio: 1 / 1;
+  perspective: 1100px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+
+.wordmark-3d {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 10deg)) rotateY(var(--ry, -14deg));
+  cursor: pointer;
+  outline: none;
   user-select: none;
   -webkit-user-select: none;
+  will-change: transform;
+  animation: wm-levitate 6.2s ease-in-out infinite;
 }
 
-.dyson-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  cursor: grab;
-  animation: dyson-levitate 7.5s ease-in-out infinite;
+.wordmark-3d:focus-visible .wm-front {
+  filter: drop-shadow(0 0 18px var(--accent-ring));
 }
 
-.dyson-canvas.is-dragging {
-  cursor: grabbing;
+@keyframes wm-levitate {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -14px; }
 }
 
-@keyframes dyson-levitate {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-9px); }
-}
-
-.dyson-hint {
-  position: absolute;
-  bottom: 6px;
-  left: 50%;
-  transform: translateX(-50%);
+.wm-front,
+.wm-extrude,
+.wm-reflection {
+  grid-area: 1 / 1;
+  font-family: var(--font-mono);
+  font-size: clamp(3.6rem, 5.4vw, 5.15rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
   display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--nav-bg);
-  border: 1px solid var(--border-subtle);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  align-items: baseline;
+}
+
+.wm-tld {
+  font-style: normal;
+  font-size: 0.46em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-left: 0.06em;
+}
+
+/* 前景动态金属流光字面 */
+.wm-front {
+  position: relative;
+  z-index: 10;
+  transform: translateZ(0px);
+  background: linear-gradient(
+    var(--angle, 118deg),
+    #0F172A 0%,
+    #1E293B 26%,
+    #2563EB 48%,
+    #60A5FA 56%,
+    #0F172A 76%,
+    #334155 100%
+  );
+  background-size: 220% 220%;
+  background-position: var(--bp-x, 38%) var(--bp-y, 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.72));
+}
+
+.wm-front .wm-tld {
+  background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 60%, #6366F1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme="dark"] .wm-front {
+  background: linear-gradient(
+    var(--angle, 118deg),
+    #94A3B8 0%,
+    #E2E8F0 24%,
+    #FFFFFF 48%,
+    #7DD3FC 58%,
+    #C7D2FE 74%,
+    #94A3B8 100%
+  );
+  background-size: 220% 220%;
+  background-position: var(--bp-x, 42%) var(--bp-y, 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.24));
+}
+
+html[data-theme="dark"] .wm-front .wm-tld {
+  background: linear-gradient(135deg, #38BDF8 0%, #818CF8 55%, #E0F2FE 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.45));
+}
+
+/* 3D Z 轴立体挤压金属侧壁（6 层精密厚度） */
+.wm-extrude {
+  pointer-events: none;
+  color: rgba(148, 163, 184, 0.55);
+}
+
+.wm-extrude .wm-tld {
+  color: rgba(37, 99, 235, 0.36);
+}
+
+html[data-theme="dark"] .wm-extrude {
+  color: rgba(30, 58, 110, 0.72);
+}
+
+html[data-theme="dark"] .wm-extrude .wm-tld {
+  color: rgba(14, 116, 194, 0.62);
+}
+
+.wm-e1 { transform: translateZ(-2px); opacity: 0.92; }
+.wm-e2 { transform: translateZ(-4.5px); opacity: 0.80; }
+.wm-e3 { transform: translateZ(-7px); opacity: 0.68; }
+.wm-e4 { transform: translateZ(-9.5px); opacity: 0.54; }
+.wm-e5 { transform: translateZ(-12px); opacity: 0.40; }
+.wm-e6 { transform: translateZ(-14.5px); opacity: 0.28; }
+
+/* 底部微光悬浮镜面倒影 */
+.wm-reflection {
+  pointer-events: none;
+  transform: translateY(84%) scaleY(-0.55) translateZ(-18px);
+  color: rgba(37, 99, 235, 0.14);
+  filter: blur(5px);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, transparent 82%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, transparent 82%);
+}
+
+html[data-theme="dark"] .wm-reflection {
+  color: rgba(56, 189, 248, 0.22);
+}
+
+/* 零重力柔和悬浮底影 */
+.wm-ambient-shadow {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -54px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22) 0%, rgba(37, 99, 235, 0.12) 48%, transparent 76%);
+  filter: blur(14px);
+  transform: translateZ(-36px) translateX(var(--sx, 10px));
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .wm-ambient-shadow {
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.30) 0%, rgba(99, 102, 241, 0.14) 50%, transparent 78%);
+}
+
+/* 点击复制后的轻量瞬态提示（平时完全不可见，保持绝对纯净） */
+.wm-toast {
+  margin-top: 56px;
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-  opacity: 0.72;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--emerald);
+  opacity: 0;
+  transform: translateY(4px);
   pointer-events: none;
-  transition: opacity 0.3s ease, border-color 0.3s ease, color 0.3s ease;
-  white-space: nowrap;
+  transition: opacity 0.28s ease, transform 0.28s var(--ease-out);
 }
 
-.dyson-stage:hover .dyson-hint {
+.wm-toast.is-visible {
   opacity: 1;
-  border-color: var(--accent-ring);
-  color: var(--accent);
+  transform: translateY(0);
 }
 
-.dyson-hint-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 8px var(--accent);
-}
-
-/* 移动端 / 触屏设备完全隐藏戴森球，仅桌面端显示 */
+/* 移动端 / 触屏设备完全隐藏浮空文字，仅桌面端显示 */
 @media (hover: none), (pointer: coarse), screen and (max-width: 920px) {
-  .hero-dyson-wrap {
+  .hero-wordmark-wrap {
     display: none;
   }
 }
@@ -1666,7 +1784,7 @@ html[data-theme="dark"] .title-gradient {
   }
 
   .hero-orb,
-  .dyson-canvas,
+  .wordmark-3d,
   .pulse-dot,
   .icon-btn-status:hover .icon-heartbeat {
     animation: none;

@@ -152,14 +152,26 @@
           </div>
         </div>
 
-        <!-- 右侧：纯悬空 3D 戴森球（桌面端支持拖拽旋转，移动端自动纯展示防卡顿） -->
-        <div class="hero-dyson-wrap reveal">
-          <div class="dyson-stage" id="dyson-stage">
-            <canvas id="dyson-canvas" class="dyson-canvas" aria-label="悬浮 3D 戴森球"></canvas>
-            <div class="dyson-hint" aria-hidden="true">
-              <span class="dyson-hint-dot"></span>
-              <span>DYSON SPHERE · 拖拽旋转</span>
+        <!-- 右侧：纯 3D 浮空文字 667667.xyz（无卡片无边框，仅桌面端显示） -->
+        <div class="hero-wordmark-wrap reveal">
+          <div class="wordmark-scene" id="wordmark-scene">
+            <div class="wordmark-3d" id="wordmark-3d" role="button" tabindex="0" title="点击复制 https://667667.xyz" aria-label="667667.xyz 浮空文字，点击复制域名">
+              <!-- 3D 立体挤压金属侧壁层（Z 轴分层） -->
+              <span class="wm-extrude wm-e6" aria-hidden="true">667667<em class="wm-tld">.xyz</em></span>
+              <span class="wm-extrude wm-e5" aria-hidden="true">667667<em class="wm-tld">.xyz</em></span>
+              <span class="wm-extrude wm-e4" aria-hidden="true">667667<em class="wm-tld">.xyz</em></span>
+              <span class="wm-extrude wm-e3" aria-hidden="true">667667<em class="wm-tld">.xyz</em></span>
+              <span class="wm-extrude wm-e2" aria-hidden="true">667667<em class="wm-tld">.xyz</em></span>
+              <span class="wm-extrude wm-e1" aria-hidden="true">667667<em class="wm-tld">.xyz</em></span>
+
+              <!-- 前景主字面（动态金属流光） -->
+              <span class="wm-front">667667<em class="wm-tld">.xyz</em></span>
+
+              <!-- 悬空微光倒影与底部柔影 -->
+              <span class="wm-reflection" aria-hidden="true">667667<em class="wm-tld">.xyz</em></span>
+              <span class="wm-ambient-shadow" aria-hidden="true"></span>
             </div>
+            <span class="wm-toast" id="wm-toast" aria-live="polite">COPIED · 667667.XYZ</span>
           </div>
         </div>
       </div>
