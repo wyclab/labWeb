@@ -740,14 +740,9 @@ html[data-theme="dark"] .title-gradient {
   box-shadow: 0 0 8px var(--accent);
 }
 
-/* 触屏或小屏设备禁用拖拽手势与提示，保证原生滚动流畅 */
+/* 移动端 / 触屏设备完全隐藏戴森球，仅桌面端显示 */
 @media (hover: none), (pointer: coarse), screen and (max-width: 920px) {
-  .dyson-canvas {
-    cursor: default;
-    pointer-events: none;
-  }
-
-  .dyson-hint {
+  .hero-dyson-wrap {
     display: none;
   }
 }
@@ -1555,11 +1550,7 @@ html[data-theme="dark"] .title-gradient {
 
   .hero-layout {
     grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .dyson-stage {
-    max-width: 390px;
+    gap: 0;
   }
 
   .showcase-hero-card {
@@ -1614,11 +1605,7 @@ html[data-theme="dark"] .title-gradient {
   }
 
   .hero {
-    padding: 96px 0 48px;
-  }
-
-  .dyson-stage {
-    max-width: 320px;
+    padding: 100px 0 56px;
   }
 
   .showcase-hero-info {

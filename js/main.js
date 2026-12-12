@@ -134,7 +134,8 @@
     var dpr = 1;
     var fov = 780;
     var isHeroVisible = true;
-    var isMobileMode = !isDesktopPointerDevice();
+    var isDesktopActive = isDesktopPointerDevice();
+    var rafId = null;
 
     // 全局观察旋转与惯性状态
     var viewRotX = 0.34;
@@ -234,10 +235,10 @@
 
     var shell = buildGeodesicShell();
 
-    // 生成戴森云微卫星群（桌面端 136 颗，移动端精简至 64 颗避免卡顿）
+    // 生成戴森云微卫星群（仅桌面端渲染 136 颗）
     var swarm = [];
     function buildSwarm() {
-      var count = isMobileMode ? 64 : 136;
+      var count = 136;
       swarm = [];
       for (var s = 0; s < count; s++) {
         var band = s % 4;
@@ -263,25 +264,46 @@
       { radius: 0.74, tiltX: 1.44, tiltZ: 0.22, speed: 0.0076, segs: 44, width: 1.2, style: 'gold', nodes: 4, pulseSpeed: 0.030 }
     ];
 
+    function stopLoop() {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function startLoop() {
+      if (!isDesktopActive) return;
+      if (reduceMotion) {
+        renderFrame();
+        return;
+      }
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(animate);
+      }
+    }
+
     function resize() {
+      isDesktopActive = isDesktopPointerDevice();
+      if (!isDesktopActive) {
+        stopLoop();
+        if (isDragging) {
+          isDragging = false;
+          canvas.classList.remove('is-dragging');
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
       var rect = stage.getBoundingClientRect();
-      var prevMobile = isMobileMode;
-      isMobileMode = !isDesktopPointerDevice();
+      if (!rect.width || !rect.height) return;
       size = Math.max(250, Math.floor(Math.min(rect.width, rect.height)));
-      // 移动端限制 dpr <= 1.5，兼顾清晰度与帧率流畅
-      var maxDpr = isMobileMode ? 1.5 : 2;
-      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(size * dpr);
       canvas.height = Math.floor(size * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      if (swarm.length === 0 || prevMobile !== isMobileMode) {
+      if (swarm.length === 0) {
         buildSwarm();
       }
-      if (isMobileMode && isDragging) {
-        isDragging = false;
-        canvas.classList.remove('is-dragging');
-      }
+      startLoop();
     }
 
     function applyCamera(p) {
@@ -562,7 +584,7 @@
       gyroRings.forEach(function (ring) {
         var r = R * ring.radius;
         var spin = time * ring.speed;
-        var segCount = isMobileMode ? Math.round(ring.segs * 0.72) : ring.segs;
+        var segCount = ring.segs;
         var prev = null;
 
         for (var k = 0; k <= segCount; k++) {
@@ -654,7 +676,7 @@
       });
 
       // D. 戴森云微卫星群（真正的前后深度遮挡）
-      var speedBoost = (!isMobileMode && isHovering) ? 1.55 : 1.0;
+      var speedBoost = isHovering ? 1.55 : 1.0;
       for (var si = 0; si < swarm.length; si++) {
         var sat = swarm[si];
         if (!reduceMotion) {
@@ -701,6 +723,8 @@
     }
 
     function animate() {
+      rafId = null;
+      if (!isDesktopActive) return;
       if (!document.hidden && isHeroVisible) {
         if (!reduceMotion) {
           time += 1;
@@ -717,11 +741,11 @@
         renderFrame();
       }
       if (!reduceMotion) {
-        window.requestAnimationFrame(animate);
+        rafId = window.requestAnimationFrame(animate);
       }
     }
 
-    // 首屏滑出视口时自动休眠渲染，提升整页特别是移动端的滚动流畅度
+    // 首屏滑出视口时自动休眠渲染
     if ('IntersectionObserver' in window && hero) {
       var heroVisObserver = new IntersectionObserver(function (entries) {
         isHeroVisible = entries[0].isIntersecting;
@@ -729,9 +753,9 @@
       heroVisObserver.observe(hero);
     }
 
-    // 仅桌面鼠标设备支持 360° 手动拖拽与悬停响应；手机/触屏完全禁用手动旋转
+    // 仅桌面鼠标设备支持 360° 手动拖拽与悬停响应
     canvas.addEventListener('pointerdown', function (e) {
-      if (isMobileMode || e.pointerType !== 'mouse') return;
+      if (!isDesktopActive || e.pointerType !== 'mouse') return;
       isDragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -744,7 +768,7 @@
     });
 
     window.addEventListener('pointermove', function (e) {
-      if (!isDragging || isMobileMode || e.pointerType !== 'mouse') return;
+      if (!isDragging || !isDesktopActive || e.pointerType !== 'mouse') return;
       var dx = e.clientX - lastX;
       var dy = e.clientY - lastY;
       lastX = e.clientX;
@@ -765,12 +789,12 @@
     window.addEventListener('pointercancel', endDrag);
 
     stage.addEventListener('pointerenter', function (e) {
-      if (isMobileMode || e.pointerType !== 'mouse') return;
+      if (!isDesktopActive || e.pointerType !== 'mouse') return;
       isHovering = true;
     });
 
     stage.addEventListener('pointermove', function (e) {
-      if (isDragging || isMobileMode || e.pointerType !== 'mouse') return;
+      if (isDragging || !isDesktopActive || e.pointerType !== 'mouse') return;
       var rect = stage.getBoundingClientRect();
       var nx = (e.clientX - rect.left) / rect.width - 0.5;
       var ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -786,11 +810,6 @@
 
     window.addEventListener('resize', resize);
     resize();
-    if (reduceMotion) {
-      renderFrame();
-    } else {
-      animate();
-    }
   })();
 
   /* ===== 3. 卡片光晕追踪 + 3D 微倾斜（仅桌面端） ===== */
