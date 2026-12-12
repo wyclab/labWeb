@@ -6,16 +6,18 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>望云川</title>
-  <link rel="stylesheet" href="/main.css">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+  <meta name="description" content="望云之自在，知川之不息。望云川的个人数字空间，汇聚云川博客、AI 实验室与 Vibe Coding 独立小站。">
   <meta name="apple-mobile-web-app-title" content="望云川">
+  <meta name="theme-color" id="theme-color" content="#070B14">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="bookmark" href="/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="/img/apple-touch-icon.png">
-  <meta name="description" content="望云之自在，知川之不息。">
-  <meta name="theme-color" id="theme-color" content="#1C1C1F">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script>
-    // 提前确定主题，避免刷新时白屏闪一下
+    // 提前解析昼夜主题，避免首屏闪烁（07:00-18:59 昼，其余时段 夜）
     (function () {
       var mode = 'auto';
       try { mode = localStorage.getItem('heo-theme-mode') || 'auto'; } catch (e) { }
@@ -25,841 +27,465 @@
       document.documentElement.setAttribute('data-theme', resolved);
       document.documentElement.setAttribute('data-theme-mode', mode);
       var meta = document.getElementById('theme-color');
-      if (meta) meta.setAttribute('content', resolved === 'dark' ? '#1C1C1F' : '#F5F5F7');
+      if (meta) meta.setAttribute('content', resolved === 'dark' ? '#070B14' : '#F3F6FB');
     })();
   </script>
-  <link rel="stylesheet" href="https://cdn3.codesign.qq.com/icons/X2bzpZvRWkZkAaV/latest/iconfont.css">
-  <script src="/js/jquery-3.7.1.min.js"></script>
+  <link rel="stylesheet" href="/main.css">
   <script defer src="https://log.667667.xyz/script.js" data-website-id="e53335ba-a5c6-449e-9ad8-1050b20810d2"></script>
 </head>
 
 <body id="body">
-  <div class="nav">
-    <div class="nav-content">
-      <div class="nav-left">
-        <a href="javascript:scrollToTopWithAnimation()" class="site-logo" title="望云川">
-          <img src="/favicon.svg" alt="云川博客" class="site-logo-img">
-        </a>
+  <!-- 极简科技感悬浮胶囊导航 -->
+  <header class="site-nav" id="site-nav">
+    <nav class="nav-shell" aria-label="主导航">
+      <a href="#top" class="brand-link" id="brand-top" title="回到顶部">
+        <img src="/favicon.svg" alt="望云川" class="brand-logo">
+        <span class="brand-name">望云川</span>
+      </a>
+
+      <div class="nav-links" id="nav-center">
+        <span class="nav-pill" id="nav-pill" aria-hidden="true"></span>
+        <a href="#精选空间" class="nav-link" data-section="精选空间">精选空间</a>
+        <a href="#我的站点" class="nav-link" data-section="我的站点">我的站点</a>
+        <a href="#组织" class="nav-link" data-section="组织">组织</a>
       </div>
-      <div class="nav-center" id="nav-center">
-        <div class="nav-pill" id="nav-pill" aria-hidden="true"></div>
-        <a href="javascript:heoWeb.scrollTo('我的站点');" class="nav-item" data-section="我的站点">我的站点</a>
-        <!-- 以下栏目暂无内容，恢复时取消注释
-        <a href="javascript:heoWeb.scrollTo('媒体');" class="nav-item" data-section="媒体">媒体</a>
-        <a href="javascript:heoWeb.scrollTo('服务');" class="nav-item" data-section="服务">服务</a>
-        <a href="javascript:heoWeb.scrollTo('主题');" class="nav-item" data-section="主题">主题</a>
-        <a href="javascript:heoWeb.scrollTo('表情');" class="nav-item" data-section="表情">表情</a>
-        -->
-        <a href="javascript:heoWeb.scrollTo('组织');" class="nav-item" data-section="组织">组织</a>
-      </div>
-      <div class="nav-right">
+
+      <div class="nav-actions">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色模式">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
-            <path d="M12 2.8a9.2 9.2 0 0 0 0 18.4z" fill="currentColor"></path>
+          <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+            <path d="M12 3.2a8.8 8.8 0 0 0 0 17.6z" fill="currentColor"></path>
           </svg>
+          <span class="theme-label" id="theme-label">昼</span>
         </button>
-        <a href="https://blog.667667.xyz/" class="nav-item nav-cta" target="_blank">博客</a>
-        <a class="nav-menu" id="nav-menu"><span class="heofont icon-menu-fill"></span></a>
-      </div>
-    </div>
-  </div>
-  <div class="menu-list" id="menu-list">
-    <a href="https://blog.667667.xyz/" class="nav-item" target="_blank">博客</a>
-    <a href="javascript:heoWeb.scrollTo('我的站点');" class="nav-item">我的站点</a>
-    <!-- 以下栏目暂无内容，恢复时取消注释
-    <a href="javascript:heoWeb.scrollTo('媒体');" class="nav-item">媒体</a>
-    <a href="javascript:heoWeb.scrollTo('服务');" class="nav-item">服务</a>
-    <a href="javascript:heoWeb.scrollTo('主题');" class="nav-item">主题</a>
-    <a href="javascript:heoWeb.scrollTo('表情');" class="nav-item">表情</a>
-    -->
-    <a href="javascript:heoWeb.scrollTo('组织');" class="nav-item">组织</a>
-  </div>
-  <!-- <div class="nav-banner">
-    <a class="nav-banner-text" href="https://blog.zhheo.com/p/671f98c8.html" target="_blank">敲木鱼 现已登录 App Store <span
-        class="heofont icon-arrow-right-s-line" style="font-size: 16px;"></span></a>
-  </div> -->
-
-  <div class="first-stack need-padding">
-    <div class="left-Introduce">
-      <div class="title-group">
-        <span class="title">望云川</span>
-      </div>
-      <div class="discription">
-        <span class="discription-text">望云之自在<span class="inline-word">，</span><br>知川之不息<span
-            class="inline-word">。</span></span>
-      </div>
-      <div class="first-stack-links">
-        <a href="https://blog.667667.xyz/about" class="about-button" target="_blank">了解更多</a>
-        <a href="https://github.com/wyclab" class="about-button social-button" target="_blank" title="GitHub"
-          aria-label="GitHub">
-          <i class="heofont icon-github-line"></i>
+        <a href="https://blog.667667.xyz/" class="nav-cta" target="_blank" rel="noopener">
+          <span>博客</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a href="https://up.667667.xyz/status/mysite" class="about-button social-button" target="_blank" title="运行监控"
-          aria-label="运行监控">
-          <svg class="icon-heartbeat" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
-            stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M2.5 12h3.9l2.4-6.2 3.9 12.4 2.4-6.2h6.4" />
-          </svg>
-        </a>
+        <button class="menu-toggle" id="nav-menu" type="button" aria-label="展开导航菜单" aria-expanded="false" aria-controls="menu-list">
+          <span></span>
+          <span></span>
+        </button>
       </div>
 
-    </div>
-    <a href="https://blog.667667.xyz/about" class="right-stack" target="_blank">
-      <img class="banner-img" src="/img/封面2.webp" alt="banner" title="banner">
-    </a>
+      <div class="nav-progress" id="nav-progress" aria-hidden="true"></div>
+    </nav>
+  </header>
+
+  <!-- 移动端悬浮菜单 -->
+  <div class="mobile-drawer" id="menu-list" aria-hidden="true">
+    <a href="#精选空间" class="drawer-link" data-drawer-scroll="精选空间">精选空间</a>
+    <a href="#我的站点" class="drawer-link" data-drawer-scroll="我的站点">我的站点</a>
+    <a href="#组织" class="drawer-link" data-drawer-scroll="组织">组织</a>
+    <a href="https://blog.667667.xyz/" class="drawer-link drawer-cta" target="_blank" rel="noopener">访问云川博客 ↗</a>
   </div>
 
-  <!-- 博客banner -->
-  <div class="product-banner">
-    <div class="banner-info need-padding">
-      <span class="tips">云川博客</span>
-      <span class="title">云过无痕<span class="punctuation">，</span><br>字落有声<span class="punctuation">。</span></span>
-      <div class="banner-discription-group">
-        <span class="description">生活、科技、投资与随笔的长期<span class="inline-word">记录<span
-              class="punctuation">。</span></span></span>
-        <span class="description">研究笔记和踩过的坑，都整理在这里<span class="punctuation">。</span></span>
+  <main id="top">
+    <!-- 首屏：极简科技排版 + 全视口无裁切《戴森球计划》风 3D 悬浮戴森球 -->
+    <section class="hero" id="hero" aria-label="望云川科技悬浮首屏">
+      <div class="hero-ambient" aria-hidden="true">
+        <div class="hero-grid-bg"></div>
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+        <canvas id="dyson-canvas" class="dyson-canvas" aria-label="可交互 3D 悬浮戴森球"></canvas>
+        <div class="hero-bottom-fade"></div>
       </div>
-      <div class="link-group">
-        <a class="primary-button" href="https://blog.667667.xyz/">访问博客</a>
-        <a class="second-link" href="https://blog.667667.xyz/about/" target="_blank">关于这个博客</a>
+
+      <div class="container hero-layout">
+        <!-- 左侧：极简科技排版 -->
+        <div class="hero-copy">
+          <div class="hero-badge reveal">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span class="badge-mono">667667.XYZ</span>
+            <span class="badge-sep" aria-hidden="true">/</span>
+            <span>DIGITAL SPACE &amp; AI LAB</span>
+          </div>
+
+          <h1 class="hero-title reveal">
+            <span class="title-gradient">望云川</span>
+          </h1>
+
+          <p class="hero-slogan reveal">
+            <span>望云之自在，</span>
+            <span class="slogan-accent">知川之不息。</span>
+          </p>
+
+          <p class="hero-lead reveal">
+            独立博客、AI 前沿探索与 Vibe Coding 实验产物的数字坐标。以轻量、优雅、可持续的工程方式记录世界与创造工具。
+          </p>
+
+          <div class="hero-actions reveal">
+            <a href="https://blog.667667.xyz/" class="btn btn-primary" target="_blank" rel="noopener">
+              <span>进入云川博客</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="https://blog.667667.xyz/about" class="btn btn-glass" target="_blank" rel="noopener">了解更多</a>
+            <div class="hero-icon-group">
+              <a href="https://github.com/wyclab" class="icon-btn" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-3.1 19.1c.49.09.67-.21.67-.47v-1.7c-2.72.59-3.3-1.15-3.3-1.15-.44-1.13-1.08-1.43-1.08-1.43-.89-.6.07-.59.07-.59.98.07 1.5 1 1.5 1 .87 1.5 2.29 1.07 2.85.82.09-.63.34-1.07.62-1.31-2.17-.25-4.46-1.09-4.46-4.84 0-1.07.38-1.94 1.01-2.63-.1-.25-.44-1.24.1-2.59 0 0 .82-.26 2.7 1a9.4 9.4 0 0 1 4.92 0c1.88-1.26 2.7-1 2.7-1 .54 1.35.2 2.34.1 2.59.63.69 1.01 1.56 1.01 2.63 0 3.76-2.29 4.59-4.47 4.83.35.3.66.9.66 1.82v2.7c0 .26.18.57.68.47A9.8 9.8 0 0 0 12 2.2Z"/>
+                </svg>
+              </a>
+              <a href="https://up.667667.xyz/status/mysite" class="icon-btn icon-btn-status" target="_blank" rel="noopener" title="运行监控" aria-label="运行监控">
+                <svg class="icon-heartbeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 12h3.9l2.4-6.2 3.9 12.4 2.4-6.2h6.4" />
+                </svg>
+                <span class="live-ping" aria-hidden="true"></span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-metrics reveal">
+            <div class="metric-item">
+              <span class="metric-val">06</span>
+              <span class="metric-label">独立小站</span>
+            </div>
+            <span class="metric-sep" aria-hidden="true"></span>
+            <div class="metric-item">
+              <span class="metric-val">AI + CODE</span>
+              <span class="metric-label">Vibe Coding</span>
+            </div>
+            <span class="metric-sep" aria-hidden="true"></span>
+            <div class="metric-item">
+              <span class="metric-val">24/7</span>
+              <span class="metric-label">实时监控在线</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：开放拖拽区（戴森球本体精准锚定在此视区中心，向外自由延展无裁切） -->
+        <div class="hero-dyson-wrap" id="dyson-stage">
+          <div class="dyson-hint" aria-hidden="true">
+            <span class="dyson-hint-dot"></span>
+            <span>DYSON SPHERE · 拖拽 360° 旋转</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 板块一（第二位置）：精选空间 -->
+    <section class="section section-featured" id="精选空间">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-kicker">01 / CURATED SPACES</div>
+          <div class="section-title-row">
+            <h2 class="section-title">精选空间</h2>
+            <p class="section-desc">长期书写、AI 前沿探索与结构化知识沉淀的核心阵地。</p>
+          </div>
+        </div>
+
+        <!-- 主推卡：云川博客（保留原版 banner-blog-667667.webp） -->
+        <article class="showcase-hero-card tilt-card reveal">
+          <div class="card-glow" aria-hidden="true"></div>
+          <div class="showcase-hero-info">
+            <span class="showcase-tag">云川博客 · BLOG</span>
+            <h3 class="showcase-title">云过无痕，<br>字落有声。</h3>
+            <p class="showcase-desc">
+              生活、科技、投资与随笔的长期记录。研究笔记和踩过的坑，都整理在这里。
+            </p>
+            <div class="showcase-actions">
+              <a href="https://blog.667667.xyz/" class="btn btn-light" target="_blank" rel="noopener">
+                <span>访问博客</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+              <a href="https://blog.667667.xyz/about/" class="btn btn-ghost-light" target="_blank" rel="noopener">关于这个博客</a>
+            </div>
+          </div>
+
+          <a href="https://blog.667667.xyz/" class="showcase-hero-stage" target="_blank" rel="noopener" aria-label="查看云川博客">
+            <div class="stage-aura stage-aura-blue" aria-hidden="true"></div>
+            <img src="/img/banner-blog-667667.webp" alt="云川博客明暗展示" class="floating-device-img" loading="lazy">
+          </a>
+        </article>
+
+        <!-- 双栏精选卡：玩转AI实验室（保留原版 banner-wanai.webp） + 无用知识库 -->
+        <div class="showcase-split">
+          <!-- 玩转AI实验室 -->
+          <article class="gallery-card gallery-card-wanai tilt-card reveal">
+            <div class="card-glow" aria-hidden="true"></div>
+            <a href="https://wanai.667667.xyz/" class="gallery-stage-wanai" target="_blank" rel="noopener" aria-label="进入玩转AI实验室">
+              <div class="stage-aura stage-aura-violet" aria-hidden="true"></div>
+              <img src="/img/banner-wanai.webp" alt="玩转AI实验室多设备展示" class="floating-wanai-img" loading="lazy">
+            </a>
+            <div class="gallery-body">
+              <span class="gallery-kicker kicker-violet">玩转AI实验室 · AI LAB</span>
+              <h3 class="gallery-title">玩转AI，实验室。</h3>
+              <p class="gallery-desc">Model · Agent · VibeCoding 实战记录，持续演进的前沿 AI 使用指南。</p>
+              <div class="gallery-actions">
+                <a href="https://wanai.667667.xyz/" class="btn btn-light" target="_blank" rel="noopener">
+                  <span>进入AI实验室</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+                <a href="https://wanai.667667.xyz/archives" class="btn btn-ghost-light" target="_blank" rel="noopener">浏览全部文章</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 无用知识库专题 -->
+          <article class="gallery-card gallery-card-knowledge tilt-card reveal">
+            <div class="card-glow" aria-hidden="true"></div>
+            <a href="https://doc.667667.xyz/pages/topics.html" class="gallery-media-cover" target="_blank" rel="noopener" aria-label="访问无用知识库专题">
+              <img src="/img/redesign/feature-knowledge.jpg" alt="无用知识库文档树意境图" loading="lazy">
+              <div class="gallery-vignette" aria-hidden="true"></div>
+            </a>
+            <div class="gallery-body">
+              <span class="gallery-kicker kicker-cyan">无用知识库 · TOPICS</span>
+              <h3 class="gallery-title">将碎片灵感收录为文档树</h3>
+              <p class="gallery-desc">人工与 AI 协作的个人知识库，让零散的思考彼此连接、自然生长。</p>
+              <div class="gallery-actions">
+                <a href="https://doc.667667.xyz/pages/topics.html" class="btn btn-light" target="_blank" rel="noopener">
+                  <span>访问知识库专题</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 板块二（第三位置）：我的站点 (Interactive Bento Grid) -->
+    <section class="section" id="我的站点">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-kicker">02 / LAB &amp; SITES</div>
+          <div class="section-title-row">
+            <h2 class="section-title">我的站点</h2>
+            <p class="section-desc">Vibe Coding 的无用产物，把灵感打磨成一个个轻盈可用的独立小站。</p>
+          </div>
+        </div>
+
+        <div class="sites-grid">
+          <!-- 无用知识库 -->
+          <a class="site-card tilt-card reveal" href="https://doc.667667.xyz" target="_blank" rel="noopener">
+            <div class="card-glow" aria-hidden="true"></div>
+            <div class="site-card-top">
+              <span class="site-icon-wrap">
+                <img src="/img/icons/知识库.svg" alt="无用知识库图标" class="site-icon">
+              </span>
+              <div class="site-meta">
+                <span class="site-arrow" aria-hidden="true">↗</span>
+              </div>
+            </div>
+            <div class="site-card-body">
+              <h3 class="site-title">无用知识库</h3>
+              <p class="site-desc">碎片化知识存储库，AI浓度较高。</p>
+            </div>
+            <div class="site-card-foot">
+              <span class="site-domain">doc.667667.xyz</span>
+              <span class="site-action">访问</span>
+            </div>
+          </a>
+
+          <!-- 产业园监控 -->
+          <a class="site-card tilt-card reveal" href="https://reits.667667.xyz" target="_blank" rel="noopener">
+            <div class="card-glow" aria-hidden="true"></div>
+            <div class="site-card-top">
+              <span class="site-icon-wrap">
+                <img src="/img/产业园监控.svg" alt="产业园监控图标" class="site-icon">
+              </span>
+              <div class="site-meta">
+                <span class="pill pill-hot">热门</span>
+                <span class="pill pill-ver">V1.1</span>
+                <span class="site-arrow" aria-hidden="true">↗</span>
+              </div>
+            </div>
+            <div class="site-card-body">
+              <h3 class="site-title">产业园监控</h3>
+              <p class="site-desc">基于Reits数据的产业园运营监控。</p>
+            </div>
+            <div class="site-card-foot">
+              <span class="site-domain">reits.667667.xyz</span>
+              <span class="site-action">访问</span>
+            </div>
+          </a>
+
+          <!-- 分享记 -->
+          <a class="site-card tilt-card reveal" href="https://md.667667.xyz" target="_blank" rel="noopener">
+            <div class="card-glow" aria-hidden="true"></div>
+            <div class="site-card-top">
+              <span class="site-icon-wrap">
+                <img src="/img/icons/罗盘.svg" alt="分享记图标" class="site-icon">
+              </span>
+              <div class="site-meta">
+                <span class="pill pill-ver">V2.0</span>
+                <span class="site-arrow" aria-hidden="true">↗</span>
+              </div>
+            </div>
+            <div class="site-card-body">
+              <h3 class="site-title">分享记</h3>
+              <p class="site-desc">把 AI 生成的内容变成一条链接。</p>
+            </div>
+            <div class="site-card-foot">
+              <span class="site-domain">md.667667.xyz</span>
+              <span class="site-action">访问</span>
+            </div>
+          </a>
+
+          <!-- 今天吃什么 -->
+          <a class="site-card tilt-card reveal" href="https://eat.667667.xyz" target="_blank" rel="noopener">
+            <div class="card-glow" aria-hidden="true"></div>
+            <div class="site-card-top">
+              <span class="site-icon-wrap">
+                <img src="/img/icons/今天吃什么.svg" alt="今天吃什么图标" class="site-icon">
+              </span>
+              <div class="site-meta">
+                <span class="site-arrow" aria-hidden="true">↗</span>
+              </div>
+            </div>
+            <div class="site-card-body">
+              <h3 class="site-title">今天吃什么</h3>
+              <p class="site-desc">家庭饮食健康管理。</p>
+            </div>
+            <div class="site-card-foot">
+              <span class="site-domain">eat.667667.xyz</span>
+              <span class="site-action">访问</span>
+            </div>
+          </a>
+
+          <!-- 六七图床 -->
+          <a class="site-card tilt-card reveal" href="https://pic.667667.xyz" target="_blank" rel="noopener">
+            <div class="card-glow" aria-hidden="true"></div>
+            <div class="site-card-top">
+              <span class="site-icon-wrap">
+                <img src="/img/icons/六七图床.svg" alt="六七图床图标" class="site-icon">
+              </span>
+              <div class="site-meta">
+                <span class="site-arrow" aria-hidden="true">↗</span>
+              </div>
+            </div>
+            <div class="site-card-body">
+              <h3 class="site-title">六七图床</h3>
+              <p class="site-desc">兼具图片处理、COS上传、图库管理于一体的图床。</p>
+            </div>
+            <div class="site-card-foot">
+              <span class="site-domain">pic.667667.xyz</span>
+              <span class="site-action">访问</span>
+            </div>
+          </a>
+
+          <!-- 玩转AI -->
+          <a class="site-card tilt-card reveal" href="https://wanai.667667.xyz/" target="_blank" rel="noopener">
+            <div class="card-glow" aria-hidden="true"></div>
+            <div class="site-card-top">
+              <span class="site-icon-wrap">
+                <img src="/img/icons/玩转AI.svg" alt="玩转AI图标" class="site-icon">
+              </span>
+              <div class="site-meta">
+                <span class="site-arrow" aria-hidden="true">↗</span>
+              </div>
+            </div>
+            <div class="site-card-body">
+              <h3 class="site-title">玩转AI</h3>
+              <p class="site-desc">追踪AI新品，解读前沿模型。</p>
+            </div>
+            <div class="site-card-foot">
+              <span class="site-domain">wanai.667667.xyz</span>
+              <span class="site-action">访问</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 板块三（第四位置）：组织 · 链接孤岛 -->
+    <section class="section section-network" id="组织">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-kicker">03 / INDIE WEB</div>
+          <div class="section-title-row">
+            <h2 class="section-title">组织</h2>
+            <p class="section-desc">链接孤岛，在中文独立博客的星图里彼此照亮。</p>
+          </div>
+        </div>
+
+        <div class="org-grid">
+          <a class="org-card reveal" href="https://fcircle-doc.yyyzyyyz.cn/#/" target="_blank" rel="noopener nofollow">
+            <div class="org-head">
+              <img src="/img/友链朋友圈.webp" alt="友链朋友圈" class="org-icon" loading="lazy">
+              <span class="org-arrow" aria-hidden="true">↗</span>
+            </div>
+            <div class="org-info">
+              <h3 class="org-title">友链朋友圈</h3>
+              <p class="org-desc">友情链接文章更新订阅服务</p>
+            </div>
+          </a>
+
+          <a class="org-card reveal" href="https://www.boyouquan.com/home/" target="_blank" rel="noopener nofollow">
+            <div class="org-head">
+              <img src="/img/博友圈.webp" alt="博友圈" class="org-icon" loading="lazy">
+              <span class="org-arrow" aria-hidden="true">↗</span>
+            </div>
+            <div class="org-info">
+              <h3 class="org-title">博友圈</h3>
+              <p class="org-desc">独立博客聚合与订阅</p>
+            </div>
+          </a>
+
+          <a class="org-card reveal" href="https://storeweb.cn/" target="_blank" rel="noopener nofollow">
+            <div class="org-head">
+              <img src="/img/个站商店.webp" alt="个站商店" class="org-icon" loading="lazy">
+              <span class="org-arrow" aria-hidden="true">↗</span>
+            </div>
+            <div class="org-info">
+              <h3 class="org-title">个站商店</h3>
+              <p class="org-desc">个人网站发布平台与博客收录</p>
+            </div>
+          </a>
+
+          <a class="org-card reveal" href="https://www.blogsclub.org/" target="_blank" rel="noopener nofollow">
+            <div class="org-head">
+              <img src="/img/博客俱乐部.webp" alt="博客俱乐部" class="org-icon" loading="lazy">
+              <span class="org-arrow" aria-hidden="true">↗</span>
+            </div>
+            <div class="org-info">
+              <h3 class="org-title">博客俱乐部</h3>
+              <p class="org-desc">互联网独立博客俱乐部</p>
+            </div>
+          </a>
+
+          <a class="org-card reveal" href="https://www.foreverblog.cn/profile.html?blog=6528" target="_blank" rel="noopener nofollow">
+            <div class="org-head">
+              <img src="https://www.foreverblog.cn/favicon.svg" alt="十年之约" class="org-icon org-icon-svg" loading="lazy">
+              <span class="org-arrow" aria-hidden="true">↗</span>
+            </div>
+            <div class="org-info">
+              <h3 class="org-title">十年之约</h3>
+              <p class="org-desc">十年之约 · 不为流量</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 极简科技页脚 -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo-row">
+          <img src="/favicon.svg" alt="望云川" class="footer-logo">
+          <span class="footer-name">望云川</span>
+        </div>
+        <p class="footer-motto">望云之自在，知川之不息。</p>
+      </div>
+
+      <div class="footer-links">
+        <a href="https://blog.667667.xyz/" target="_blank" rel="noopener">云川博客</a>
+        <a href="https://wanai.667667.xyz/" target="_blank" rel="noopener">玩转AI</a>
+        <a href="https://doc.667667.xyz" target="_blank" rel="noopener">无用知识库</a>
+        <a href="https://github.com/wyclab" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://up.667667.xyz/status/mysite" target="_blank" rel="noopener">运行监控</a>
       </div>
     </div>
-    <div class="banner-pic">
-      <img class="banner-pic-img" src="/img/banner-blog-667667.webp" alt="云川博客明暗展示">
+
+    <div class="container footer-bottom">
+      <span>Copyright © 2026 望云川 保留所有权利。</span>
+      <span class="footer-domain">667667.xyz</span>
     </div>
-  </div>
+  </footer>
 
-  <div class="product-group need-padding" id="我的站点">
-    <h2 class="group-title">我的站点</h2>
-    <span class="group-description">Vibe Coding的无用产物</span>
-    <div class="group-items">
-
-      <!-- 无用知识库 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://doc.667667.xyz" target="_blank">
-          <img class="group-item-icon-img" src="/img/无用知识库.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://doc.667667.xyz" target="_blank">无用知识库</a>
-            <a class="discription" href="https://doc.667667.xyz" target="_blank">碎片化知识存储库，AI浓度较高。</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://doc.667667.xyz" target="_blank">访问</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 产业园监控 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://reits.667667.xyz" target="_blank">
-          <img class="group-item-icon-img" src="/img/产业园监控.svg" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://reits.667667.xyz" target="_blank">产业园监控<sup class="hot">热门</sup></a>
-            <a class="discription" href="https://reits.667667.xyz" target="_blank">基于Reits数据的产业园运营监控</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://reits.667667.xyz" target="_blank">访问</a>
-            <span class="linkbotton-tips">V1.1</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 分享记 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://md.667667.xyz" target="_blank">
-          <img class="group-item-icon-img" src="/img/icons/罗盘.svg" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://md.667667.xyz" target="_blank">分享记</a>
-            <a class="discription" href="https://md.667667.xyz" target="_blank">把 AI 生成的内容变成一条链接</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://md.667667.xyz" target="_blank">访问</a>
-            <span class="linkbotton-tips">V2.0</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 今天吃什么 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://eat.667667.xyz" target="_blank">
-          <img class="group-item-icon-img" src="/img/icons/今天吃什么.svg" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://eat.667667.xyz" target="_blank">今天吃什么</a>
-            <a class="discription" href="https://eat.667667.xyz" target="_blank">家庭饮食健康管理</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://eat.667667.xyz" target="_blank">访问</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 六七图床 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://pic.667667.xyz" target="_blank">
-          <img class="group-item-icon-img" src="/img/icons/六七图床.svg" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://pic.667667.xyz" target="_blank">六七图床</a>
-            <a class="discription" href="https://pic.667667.xyz" target="_blank"
-              title="兼具图片处理、COS上传、图库管理于一体的图床">兼具图片处理、COS上传、图库管理于一体的图床</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://pic.667667.xyz" target="_blank">访问</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 玩转AI -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://wanai.667667.xyz/" target="_blank">
-          <img class="group-item-icon-img" src="/img/icons/玩转AI.svg" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://wanai.667667.xyz/" target="_blank">玩转AI</a>
-            <a class="discription" href="https://wanai.667667.xyz/" target="_blank">追踪AI新品，解读前沿模型</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://wanai.667667.xyz/" target="_blank">访问</a>
-          </div>
-        </div>
-      </div>
-
-
-
-
-
-
-    </div>
-  </div>
-
-
-  <!-- VibeCoding 专题 -->
-  <div class="special-card">
-    <div class="special-card-left">
-      <div class="tips">无用知识库</div>
-      <div class="title">将碎片灵感<br>收录为文档树</div>
-      <div class="discription">人工与AI协作的个人知识库。</div>
-      <div class="button-group">
-        <a class="button linkbutton" href="https://doc.667667.xyz/pages/topics.html" target="_blank">访问知识库专题</a>
-      </div>
-    </div>
-    <img class="special-card-right" src="/img/vibecoding-ar.webp" alt="AR 中的 VibeCoding 工作空间"></img>
-  </div>
-
-  <!-- Blog banner -->
-  <div class="product-banner banner-shot" style="background-image: linear-gradient(180deg, #830FC1 0%, #3D00A0 100%);">
-    <div class="banner-info need-padding">
-      <span class="tips">玩转AI实验室</span>
-      <span class="title">玩转AI<span class="punctuation">，</span><br>实验室<span class="punctuation">。</span></span>
-      <div class="banner-discription-group">
-        <span class="description">Model Agent VibeCoding<span class="inline-word">记录<span
-              class="punctuation">，</span></span></span>
-        <span class="description">AI使用指南<span class="inline-word"><span class="punctuation">。</span></span></span>
-      </div>
-      <div class="link-group">
-        <a class="primary-button" href="https://wanai.667667.xyz/">进入AI实验室</a>
-        <a class="second-link" href="https://wanai.667667.xyz/archives" target="_blank">浏览全部文章</a>
-      </div>
-    </div>
-    <div class="banner-pic">
-      <img class="banner-pic-img" src="/img/banner-wanai.webp" alt="AI实验室">
-    </div>
-  </div>
-
-  <!-- ===== 暂未填充：以下「媒体 ~ 冰糖红茶」整块先隐藏 =====
-       恢复显示：把下面 <div id="draft-hidden" style="display: none;"> 里的 style 删掉即可，
-       同时把导航里被注释掉的「媒体 / 服务 / 主题 / 表情」取消注释。
-       区块内图片写的是 data-draft-src（不可见就不下载，省流量），取消隐藏后刷新页面会自动加载，无需手动改。 -->
-  <div id="draft-hidden" style="display: none;">
-
-  <div class="product-group need-padding" id="媒体">
-    <h2 class="group-title">媒体</h2>
-    <span class="group-description">为互联网共享精神添砖加瓦</span>
-    <div class="group-items">
-
-      <!-- 博客 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://blog.zhheo.com/" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/博客.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://blog.zhheo.com/" target="_blank">博客<sup class="hot">热门</sup></a>
-            <a class="discription" href="https://blog.zhheo.com/" target="_blank">分享设计与科技生活</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://blog.zhheo.com/" target="_blank">访问</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 爱发电 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://afdian.net/a/zhheo" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/爱发电.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://afdian.net/a/zhheo" target="_blank">爱发电<sup class="new">新品</sup></a>
-            <a class="discription" href="https://afdian.net/a/zhheo" target="_blank">分享有趣又有料的文章与资源</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://afdian.net/a/zhheo" target="_blank">访问</a>
-            <span class="linkbotton-tips">订阅制</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- QQ频道 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://pd.qq.com/s/c0cy521vs" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/QQ频道.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://pd.qq.com/s/c0cy521vs" target="_blank">QQ频道<sup class="new">新品</sup></a>
-            <a class="discription" href="https://pd.qq.com/s/c0cy521vs" target="_blank">一起分享，动手创造</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://pd.qq.com/s/c0cy521vs" target="_blank">访问</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 图集 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://plog.zhheo.com/" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/图集.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://plog.zhheo.com/" target="_blank">图集</a>
-            <a class="discription" href="https://plog.zhheo.com/" target="_blank">分享生活的小事</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://plog.zhheo.com/" target="_blank">访问</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 公众号 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://blog.zhheo.com/wechatOA/" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/公众号.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://blog.zhheo.com/wechatOA/" target="_blank">公众号<sup class="hot">热门</sup></a>
-            <a class="discription" href="https://blog.zhheo.com/wechatOA/" target="_blank">第一时间获取动态</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://blog.zhheo.com/wechatOA/" target="_blank">访问</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 竹白 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://zhheo.zhubai.love/" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/竹白.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://zhheo.zhubai.love/" target="_blank">竹白</a>
-            <a class="discription" href="https://zhheo.zhubai.love/" target="_blank">博客更新摘要邮件提醒</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://zhheo.zhubai.love/" target="_blank">访问</a>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <div class="product-group need-padding" id="服务">
-    <h2 class="group-title">服务</h2>
-    <span class="group-description">为创作者提供所需的基础服务</span>
-    <div class="group-items">
-
-      <!-- Post-Abstract-AI -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://blog.zhheo.com/p/ec57d8b2.html" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/tianliGPT.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://blog.zhheo.com/p/ec57d8b2.html" target="_blank">博客AI摘要<sup
-                class="hot">热门</sup></a>
-            <a class="discription" href="https://blog.zhheo.com/p/ec57d8b2.html" target="_blank">让更多博主享受到AI带来的便利</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://blog.zhheo.com/p/ec57d8b2.html" target="_blank">访问</a>
-            <span class="linkbotton-tips">预付费</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 反馈论坛 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://support.qq.com/product/335533" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/反馈论坛.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://support.qq.com/product/335533" target="_blank">反馈论坛</a>
-            <a class="discription" href="https://support.qq.com/product/335533" target="_blank">用户使用反馈交流</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://support.qq.com/product/335533" target="_blank">访问</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 应用图标库 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://icon.zhheo.com/" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/应用图标库.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://icon.zhheo.com/" target="_blank">应用图标库</a>
-            <a class="discription" href="https://icon.zhheo.com/" target="_blank">App高清图标下载</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://icon.zhheo.com/" target="_blank">访问</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Butterfly banner -->
-  <div class="product-banner draft-hidden" style="background-image: linear-gradient(180deg, #0F6AC1 0%, #002EA0 100%);">
-    <div class="banner-info need-padding">
-      <span class="tips" style="color: white; opacity: 0.6;">Butterfly魔改</span>
-      <span class="title">手把手教<span class="punctuation">，</span><br>一步步学<span class="punctuation">。</span></span>
-      <div class="banner-discription-group">
-        <span class="description">为博客开发开源提供便捷的宣传和检索<span class="inline-word">通道<span
-              class="punctuation">，</span></span></span>
-        <span class="description">向大量博主提供喷涌的<span class="inline-word">灵感<span class="punctuation">。</span></span></span>
-      </div>
-      <div class="link-group">
-        <a class="primary-button" href="https://butterfly.zhheo.com/" target="_blank">访问项目</a>
-        <a class="second-link" href="https://blog.zhheo.com/p/30c885b3.html" target="_blank">我该如何设计我的博客</a>
-      </div>
-    </div>
-    <div class="banner-pic">
-      <img class="banner-pic-img" data-draft-src="/img/banner-butterfly.webp" alt="banner image">
-    </div>
-  </div>
-
-  <div class="product-group need-padding" id="主题">
-    <h2 class="group-title">主题</h2>
-    <span class="group-description">帮助更多用户构建出非凡的网站</span>
-    <div class="group-items">
-
-      <!-- Butterfly -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://butterfly.zhheo.com/" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/Butterfly.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://butterfly.zhheo.com/" target="_blank">Butterfly</a>
-            <a class="discription" href="https://butterfly.zhheo.com/" target="_blank">主题美化教程导航站</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://butterfly.zhheo.com/" target="_blank">访问</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- HeoWeb -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://github.com/zhheo/HeoWeb" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/icon.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://github.com/zhheo/HeoWeb" target="_blank">HeoWeb</a>
-            <a class="discription" href="https://github.com/zhheo/HeoWeb" target="_blank">纯静态多业务展示的个人主页主题</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://github.com/zhheo/HeoWeb" target="_blank">获取</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- HeoMusic -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://github.com/zhheo/HeoMusic" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/HeoMusic.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://github.com/zhheo/HeoMusic" target="_blank">HeoMusic<sup
-                class="hot">热门</sup></a>
-            <a class="discription" href="https://github.com/zhheo/HeoMusic"
-              target="_blank">一个基于Aplayer和MetingJS的静态音乐播放器</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://github.com/zhheo/HeoMusic" target="_blank">获取</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- TimePlus -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://blog.zhheo.com/p/bed74f41.html" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/TimePlus.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://blog.zhheo.com/p/bed74f41.html" target="_blank">TimePlus</a>
-            <a class="discription" href="https://blog.zhheo.com/p/bed74f41.html" target="_blank">Typecho图片信息流主题</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://blog.zhheo.com/p/bed74f41.html" target="_blank">获取</a>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <div class="product-group need-padding" id="衍生主题">
-    <h2 class="group-title">衍生主题</h2>
-    <span class="group-description">由我参与设计，与开发者合作的博客主题</span>
-    <div class="group-items">
-      <!-- anzhiyu -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://github.com/anzhiyu-c/hexo-theme-anzhiyu" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/anzhiyu.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://github.com/anzhiyu-c/hexo-theme-anzhiyu" target="_blank">anzhiyu</a>
-            <a class="discription" href="https://github.com/anzhiyu-c/hexo-theme-anzhiyu"
-              target="_blank">这是一个简洁美丽的hexo主题</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://github.com/anzhiyu-c/hexo-theme-anzhiyu" target="_blank">获取</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Acrylic-Next -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://github.com/hexo-theme-Acrylic/Hexo-Theme-Acrylic-Next" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/Acrylic-Next.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://github.com/hexo-theme-Acrylic/Hexo-Theme-Acrylic-Next"
-              target="_blank">Acrylic-Next</a>
-            <a class="discription" href="https://github.com/hexo-theme-Acrylic/Hexo-Theme-Acrylic-Next"
-              target="_blank">下一代Acrylic何必是butterfly</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://github.com/hexo-theme-Acrylic/Hexo-Theme-Acrylic-Next"
-              target="_blank">获取</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Halo-Theme-Hao -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://github.com/liuzhihang/halo-theme-hao" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/Halo-Theme-Hao.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://github.com/liuzhihang/halo-theme-hao" target="_blank">Hao</a>
-            <a class="discription" href="https://github.com/liuzhihang/halo-theme-hao" target="_blank">适用于 Halo2.x
-              的博客主题</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://github.com/liuzhihang/halo-theme-hao" target="_blank">获取</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Acrylic -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://github.com/hexo-theme-Acrylic/Hexo-Theme-Acrylic" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/Acrylic.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://github.com/hexo-theme-Acrylic/Hexo-Theme-Acrylic" target="_blank">Acrylic</a>
-            <a class="discription" href="https://github.com/hexo-theme-Acrylic/Hexo-Theme-Acrylic"
-              target="_blank">一个美观，强大，高效的Hexo主题</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://github.com/hexo-theme-Acrylic/Hexo-Theme-Acrylic" target="_blank">获取</a>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- 表情banner -->
-  <div class="product-banner draft-hidden" style="background-image: linear-gradient(180deg, #F08753 0%, #D33030 100%);">
-    <div class="banner-info need-padding">
-      <span class="tips" style="color: white; opacity: 0.6;">Heo Family</span>
-      <span class="title">能表达<span class="punctuation">，</span><br>更会表达<span class="punctuation">。</span></span>
-      <div class="banner-discription-group">
-        <span class="description">更多精彩的<span class="inline-word">形象<span class="punctuation">，</span></span></span>
-        <span class="description">为简单的应用带来更多<span class="inline-word">乐趣<span class="punctuation">。</span></span></span>
-      </div>
-      <div class="link-group">
-        <a class="primary-button" href="https://github.com/zhheo/Sticker-Heo" target="_blank">表情仓库</a>
-      </div>
-    </div>
-    <div class="banner-pic">
-      <img class="banner-pic-img" data-draft-src="/img/banner-sticker.webp" alt="banner image">
-    </div>
-  </div>
-
-  <div class="product-group need-padding" id="表情">
-    <h2 class="group-title">表情</h2>
-    <span class="group-description">帮助更多人实现古灵精怪的多样性表达</span>
-    <div class="group-items">
-
-      <!-- Guli -->
-      <div class="group-item">
-        <a class="group-item-icon"
-          href="https://sticker.weixin.qq.com/cgi-bin/mmemoticon-bin/emoticonview?oper=single&t=shop/detail&productid=aL2PCfwK/89qO7sF6/+I+UDhfwEjhec2ZNvdnLLJRd/PyB4QGWqj/FxZMvB0zbYizO1gBk5Ulo3+Wiinn+HqzsGDlm41ajmr3+d5DRSekSXs="
-          target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/Guli.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title"
-              href="https://sticker.weixin.qq.com/cgi-bin/mmemoticon-bin/emoticonview?oper=single&t=shop/detail&productid=aL2PCfwK/89qO7sF6/+I+UDhfwEjhec2ZNvdnLLJRd/PyB4QGWqj/FxZMvB0zbYizO1gBk5Ulo3+Wiinn+HqzsGDlm41ajmr3+d5DRSekSXs="
-              target="_blank">Guli咕哩<sup class="new">新品</sup></a>
-            <a class="discription"
-              href="https://sticker.weixin.qq.com/cgi-bin/mmemoticon-bin/emoticonview?oper=single&t=shop/detail&productid=aL2PCfwK/89qO7sF6/+I+UDhfwEjhec2ZNvdnLLJRd/PyB4QGWqj/FxZMvB0zbYizO1gBk5Ulo3+Wiinn+HqzsGDlm41ajmr3+d5DRSekSXs="
-              target="_blank">微信表情</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton"
-              href="https://sticker.weixin.qq.com/cgi-bin/mmemoticon-bin/emoticonview?oper=single&t=shop/detail&productid=aL2PCfwK/89qO7sF6/+I+UDhfwEjhec2ZNvdnLLJRd/PyB4QGWqj/FxZMvB0zbYizO1gBk5Ulo3+Wiinn+HqzsGDlm41ajmr3+d5DRSekSXs="
-              target="_blank">获取</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 熊猫二憨 -->
-      <div class="group-item">
-        <a class="group-item-icon"
-          href="https://sticker.weixin.qq.com/cgi-bin/mmemoticon-bin/emoticonview?oper=single&t=shop/detail&productid=aL2PCfwK/89qO7sF6/+I+UDhfwEjhec2ZNvdnLLJRd/OqBzHjwUqwm3ply5is1hrAMAek8PzArzYabms/g/+7rIwKPLrNPoyTaWny+axv1ho="
-          target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/熊猫二憨.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title"
-              href="https://sticker.weixin.qq.com/cgi-bin/mmemoticon-bin/emoticonview?oper=single&t=shop/detail&productid=aL2PCfwK/89qO7sF6/+I+UDhfwEjhec2ZNvdnLLJRd/OqBzHjwUqwm3ply5is1hrAMAek8PzArzYabms/g/+7rIwKPLrNPoyTaWny+axv1ho="
-              target="_blank">熊猫二憨</a>
-            <a class="discription"
-              href="https://sticker.weixin.qq.com/cgi-bin/mmemoticon-bin/emoticonview?oper=single&t=shop/detail&productid=aL2PCfwK/89qO7sF6/+I+UDhfwEjhec2ZNvdnLLJRd/OqBzHjwUqwm3ply5is1hrAMAek8PzArzYabms/g/+7rIwKPLrNPoyTaWny+axv1ho="
-              target="_blank">微信表情</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton"
-              href="https://sticker.weixin.qq.com/cgi-bin/mmemoticon-bin/emoticonview?oper=single&t=shop/detail&productid=aL2PCfwK/89qO7sF6/+I+UDhfwEjhec2ZNvdnLLJRd/OqBzHjwUqwm3ply5is1hrAMAek8PzArzYabms/g/+7rIwKPLrNPoyTaWny+axv1ho="
-              target="_blank">获取</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Heo -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://blog.zhheo.com/p/2daa6a7b.html" target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/Heo.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://blog.zhheo.com/p/2daa6a7b.html" target="_blank">Heo<sup
-                class="hot">热门</sup></a>
-            <a class="discription" href="https://blog.zhheo.com/p/2daa6a7b.html" target="_blank">个人博客免授权表情</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://blog.zhheo.com/p/2daa6a7b.html" target="_blank">获取</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- CACO -->
-      <div class="group-item">
-        <a class="group-item-icon"
-          href="https://sticker.weixin.qq.com/cgi-bin/mmemoticon-bin/emoticonview?oper=single&t=shop/detail&productid=aL2PCfwK/89qO7sF6/+I+UDhfwEjhec2ZNvdnLLJRd/P1H2/w5YYUn+TQ6pDcoJwcn+aWBy4WkHPxLHlZKFv/eLorxKOAeWBXcb7pKnJP4r8="
-          target="_blank">
-          <img class="group-item-icon-img" data-draft-src="/img/CACO.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title"
-              href="https://sticker.weixin.qq.com/cgi-bin/mmemoticon-bin/emoticonview?oper=single&t=shop/detail&productid=aL2PCfwK/89qO7sF6/+I+UDhfwEjhec2ZNvdnLLJRd/P1H2/w5YYUn+TQ6pDcoJwcn+aWBy4WkHPxLHlZKFv/eLorxKOAeWBXcb7pKnJP4r8="
-              target="_blank">CACO</a>
-            <a class="discription"
-              href="https://sticker.weixin.qq.com/cgi-bin/mmemoticon-bin/emoticonview?oper=single&t=shop/detail&productid=aL2PCfwK/89qO7sF6/+I+UDhfwEjhec2ZNvdnLLJRd/P1H2/w5YYUn+TQ6pDcoJwcn+aWBy4WkHPxLHlZKFv/eLorxKOAeWBXcb7pKnJP4r8="
-              target="_blank">动态微信表情</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton"
-              href="https://sticker.weixin.qq.com/cgi-bin/mmemoticon-bin/emoticonview?oper=single&t=shop/detail&productid=aL2PCfwK/89qO7sF6/+I+UDhfwEjhec2ZNvdnLLJRd/P1H2/w5YYUn+TQ6pDcoJwcn+aWBy4WkHPxLHlZKFv/eLorxKOAeWBXcb7pKnJP4r8="
-              target="_blank">获取</a>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- 冰糖红茶banner -->
-  <div class="product-banner draft-hidden" style="background-image: linear-gradient(180deg, #274DFF 0%, #6CA4FF 100%);">
-    <div class="banner-info need-padding">
-      <span class="tips" style="color: white; opacity: 0.6;">冰糖红茶</span>
-      <span class="title">你也帮一把<span class="punctuation">，</span><br>我们也帮一把<span class="punctuation">。</span></span>
-      <div class="banner-discription-group">
-        <span class="description">由冰卡诺等人共同<span class="inline-word">发起的<span class="punctuation">，</span></span></span>
-        <span class="description">博客开发开源<span class="inline-word">团队<span class="punctuation">。</span></span></span>
-      </div>
-      <div class="link-group">
-        <a class="primary-button" href="https://github.com/Rock-Candy-Tea">组织首页</a>
-      </div>
-    </div>
-    <div class="banner-pic">
-      <img class="banner-pic-img" data-draft-src="/img/banner-冰糖红茶.webp" alt="banner image">
-    </div>
-  </div>
-  </div>
-  <!-- ===== 暂未填充内容结束 ===== -->
-
-  <div class="product-group need-padding" id="组织">
-    <h2 class="group-title">组织</h2>
-    <span class="group-description">链接孤岛</span>
-    <div class="group-items">
-
-      <!-- 友链朋友圈 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://fcircle-doc.yyyzyyyz.cn/#/" target="_blank" rel="noopener nofollow">
-          <img class="group-item-icon-img" src="/img/友链朋友圈.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://fcircle-doc.yyyzyyyz.cn/#/" target="_blank" rel="noopener nofollow">友链朋友圈</a>
-            <a class="discription" href="https://fcircle-doc.yyyzyyyz.cn/#/" target="_blank"
-              rel="noopener nofollow">友情链接文章更新订阅服务</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://fcircle-doc.yyyzyyyz.cn/#/" target="_blank"
-              rel="noopener nofollow">获取</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 博友圈 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://www.boyouquan.com/home/" target="_blank" rel="noopener nofollow">
-          <img class="group-item-icon-img" src="/img/博友圈.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://www.boyouquan.com/home/" target="_blank" rel="noopener nofollow">博友圈</a>
-            <a class="discription" href="https://www.boyouquan.com/home/" target="_blank"
-              rel="noopener nofollow">独立博客聚合与订阅</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://www.boyouquan.com/home/" target="_blank" rel="noopener nofollow">访问</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 个站商店 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://storeweb.cn/" target="_blank" rel="noopener nofollow">
-          <img class="group-item-icon-img" src="/img/个站商店.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://storeweb.cn/" target="_blank" rel="noopener nofollow">个站商店</a>
-            <a class="discription" href="https://storeweb.cn/" target="_blank" rel="noopener nofollow">个人网站发布平台与博客收录</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://storeweb.cn/" target="_blank" rel="noopener nofollow">访问</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 博客俱乐部 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://www.blogsclub.org/" target="_blank" rel="noopener nofollow">
-          <img class="group-item-icon-img" src="/img/博客俱乐部.webp" alt="product-icon" title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://www.blogsclub.org/" target="_blank" rel="noopener nofollow">博客俱乐部</a>
-            <a class="discription" href="https://www.blogsclub.org/" target="_blank"
-              rel="noopener nofollow">互联网独立博客俱乐部</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://www.blogsclub.org/" target="_blank" rel="noopener nofollow">访问</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 十年之约 -->
-      <div class="group-item">
-        <a class="group-item-icon" href="https://www.foreverblog.cn/profile.html?blog=6528" target="_blank"
-          rel="noopener nofollow">
-          <img class="group-item-icon-img" src="https://www.foreverblog.cn/favicon.svg" alt="product-icon"
-            title="product-icon">
-        </a>
-        <div class="group-info-group">
-          <div class="group-info">
-            <a class="title" href="https://www.foreverblog.cn/profile.html?blog=6528" target="_blank"
-              rel="noopener nofollow">十年之约</a>
-            <a class="discription" href="https://www.foreverblog.cn/profile.html?blog=6528" target="_blank"
-              rel="noopener nofollow">十年之约 · 不为流量</a>
-          </div>
-          <div class="group-info-button">
-            <a class="linkbutton" href="https://www.foreverblog.cn/profile.html?blog=6528" target="_blank"
-              rel="noopener nofollow">访问</a>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-  </div>
-
-  </div>
-  </div>
-
-  <div class="footer">
-    <div class="footer-content need-padding">
-      <span class="info">Copyright © 2026 望云川 保留所有权利。</span>
-      <div class="info-group"><a class="info" href="https://github.com/zhheo/HeoWeb" target="_blank">主题：HeoWeb</a></div>
-    </div>
-  </div>
+  <script src="/js/main.js"></script>
 </body>
-
-<script src="/js/simpleParallax.min.js"></script>
-<script src="/js/main.js"></script>
 
 </html>
