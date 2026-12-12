@@ -81,13 +81,12 @@
   </div>
 
   <main id="top">
-    <!-- 首屏：极简科技排版 + 全视口无裁切《戴森球计划》风 3D 悬浮戴森球 -->
+    <!-- 首屏：极简科技排版 + 纯悬空 3D 交互式戴森球 -->
     <section class="hero" id="hero" aria-label="望云川科技悬浮首屏">
       <div class="hero-ambient" aria-hidden="true">
         <div class="hero-grid-bg"></div>
         <div class="hero-orb hero-orb-1"></div>
         <div class="hero-orb hero-orb-2"></div>
-        <canvas id="dyson-canvas" class="dyson-canvas" aria-label="可交互 3D 悬浮戴森球"></canvas>
         <div class="hero-bottom-fade"></div>
       </div>
 
@@ -153,11 +152,14 @@
           </div>
         </div>
 
-        <!-- 右侧：开放拖拽区（戴森球本体精准锚定在此视区中心，向外自由延展无裁切） -->
-        <div class="hero-dyson-wrap" id="dyson-stage">
-          <div class="dyson-hint" aria-hidden="true">
-            <span class="dyson-hint-dot"></span>
-            <span>DYSON SPHERE · 拖拽 360° 旋转</span>
+        <!-- 右侧：纯悬空 3D 戴森球（桌面端支持拖拽旋转，移动端自动纯展示防卡顿） -->
+        <div class="hero-dyson-wrap reveal">
+          <div class="dyson-stage" id="dyson-stage">
+            <canvas id="dyson-canvas" class="dyson-canvas" aria-label="悬浮 3D 戴森球"></canvas>
+            <div class="dyson-hint" aria-hidden="true">
+              <span class="dyson-hint-dot"></span>
+              <span>DYSON SPHERE · 拖拽旋转</span>
+            </div>
           </div>
         </div>
       </div>

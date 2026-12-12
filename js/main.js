@@ -1,6 +1,6 @@
 /**
  * 望云川 · 667667.xyz
- * 《戴森球计划》风真 3D 悬浮戴森球实时渲染引擎 + 全站交互与昼夜主题
+ * 精修版真 3D 悬浮戴森球（深度排序 + 桌面端 360° 惯性拖拽 + 移动端防卡顿休眠）与全站交互
  */
 (function () {
   'use strict';
@@ -15,6 +15,11 @@
   var mobileDrawer = document.getElementById('menu-list');
   var brandTop = document.getElementById('brand-top');
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var coarsePointerQuery = window.matchMedia ? window.matchMedia('(pointer: coarse)') : null;
+
+  function isDesktopPointerDevice() {
+    return window.innerWidth > 920 && !(coarsePointerQuery && coarsePointerQuery.matches);
+  }
 
   /* ===== 1. 昼夜主题自动切换 ===== */
   var themeController = (function () {
@@ -116,27 +121,24 @@
 
   window.heoTheme = themeController;
 
-  /* ===== 2. 《戴森球计划》风格 3D 戴森球实时渲染引擎 ===== */
-  (function initDysonSphereProgram() {
+  /* ===== 2. 精修版真 3D 悬浮戴森球实时渲染引擎 ===== */
+  (function initDysonSphere() {
     var hero = document.getElementById('hero');
-    var stage = document.getElementById('dyson-stage');
     var canvas = document.getElementById('dyson-canvas');
-    if (!hero || !stage || !canvas) return;
+    var stage = document.getElementById('dyson-stage');
+    if (!canvas || !stage) return;
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    var width = 1200;
-    var height = 760;
+    var size = 500;
     var dpr = 1;
-    var sphereCx = 860;
-    var sphereCy = 380;
-    var sphereR = 215;
-    var fov = 920;
+    var fov = 780;
+    var isHeroVisible = true;
+    var isMobileMode = !isDesktopPointerDevice();
 
-    // 观察视角与拖拽惯性（默认复刻参考图的经典斜切视角：双轨从左下向右上斜穿球体）
-    var viewRotX = 0.26;
-    var viewRotY = -0.38;
-    var viewRollZ = -0.34;
+    // 全局观察旋转与惯性状态
+    var viewRotX = 0.34;
+    var viewRotY = -0.42;
     var velX = 0;
     var velY = 0;
     var hoverTiltX = 0;
@@ -149,747 +151,565 @@
     var lastY = 0;
     var time = 0;
 
-    // 3D 旋转工具
+    function norm(v) {
+      var l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1;
+      return [v[0] / l, v[1] / l, v[2] / l];
+    }
+
+    // 3D 方向光源（左上前侧微光，赋予金属面板精致高光过渡）
+    var lightDir = norm([-0.38, -0.52, -0.76]);
+
     function rotX(p, a) {
       var c = Math.cos(a), s = Math.sin(a);
       return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
     }
+
     function rotY(p, a) {
       var c = Math.cos(a), s = Math.sin(a);
       return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
     }
+
     function rotZ(p, a) {
       var c = Math.cos(a), s = Math.sin(a);
       return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]];
     }
 
+    // 生成 2 阶细分二十面体（测地线戴森球壳：42 顶点 / 80 面）
+    function buildGeodesicShell() {
+      var t = (1 + Math.sqrt(5)) / 2;
+      var rawVerts = [
+        [-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0],
+        [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t],
+        [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]
+      ].map(norm);
+
+      var baseFaces = [
+        [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+        [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+        [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+        [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]
+      ];
+
+      var verts = rawVerts.slice();
+      var midCache = {};
+      function midpoint(i1, i2) {
+        var key = i1 < i2 ? i1 + '_' + i2 : i2 + '_' + i1;
+        if (midCache[key] !== undefined) return midCache[key];
+        var v1 = verts[i1], v2 = verts[i2];
+        var m = norm([(v1[0] + v2[0]) * 0.5, (v1[1] + v2[1]) * 0.5, (v1[2] + v2[2]) * 0.5]);
+        var idx = verts.length;
+        verts.push(m);
+        midCache[key] = idx;
+        return idx;
+      }
+
+      var faces = [];
+      baseFaces.forEach(function (f) {
+        var a = midpoint(f[0], f[1]);
+        var b = midpoint(f[1], f[2]);
+        var c = midpoint(f[2], f[0]);
+        faces.push([f[0], a, c], [f[1], b, a], [f[2], c, b], [a, b, c]);
+      });
+
+      // 精调采集板排布：极冠 + 斜向节奏采集带，赤道留出优雅敞口让恒星通透闪耀
+      var panels = faces.map(function (f, idx) {
+        var v0 = verts[f[0]], v1 = verts[f[1]], v2 = verts[f[2]];
+        var cx = (v0[0] + v1[0] + v2[0]) / 3;
+        var cy = (v0[1] + v1[1] + v2[1]) / 3;
+        var cz = (v0[2] + v1[2] + v2[2]) / 3;
+        var lat = Math.abs(cy);
+        var lon = Math.atan2(cz, cx);
+        var bandWave = Math.sin(lon * 3 + cy * 3.8);
+        var filled = (lat > 0.70) || (lat > 0.24 && lat < 0.56 && bandWave > 0.18) || (lat <= 0.22 && bandWave > 0.62);
+        var accent = filled && (idx % 4 === 0);
+        return {
+          indices: f,
+          filled: filled,
+          accent: accent
+        };
+      });
+
+      return { verts: verts, panels: panels };
+    }
+
+    var shell = buildGeodesicShell();
+
+    // 生成戴森云微卫星群（桌面端 136 颗，移动端精简至 64 颗避免卡顿）
+    var swarm = [];
+    function buildSwarm() {
+      var count = isMobileMode ? 64 : 136;
+      swarm = [];
+      for (var s = 0; s < count; s++) {
+        var band = s % 4;
+        var tiltX = band === 0 ? 0.24 : band === 1 ? 1.04 : band === 2 ? -0.82 : 1.46;
+        var tiltZ = band === 0 ? 0.14 : band === 1 ? 0.54 : band === 2 ? -0.66 : 0.90;
+        swarm.push({
+          angle: (s / count) * Math.PI * 2 * 3 + Math.random() * 0.4,
+          speed: (0.0042 + Math.random() * 0.0058) * (band % 2 === 0 ? 1 : -1),
+          radius: 0.67 + Math.random() * 0.41,
+          tiltX: tiltX + (Math.random() - 0.5) * 0.24,
+          tiltZ: tiltZ + (Math.random() - 0.5) * 0.24,
+          size: 1.0 + Math.random() * 1.55,
+          kind: s % 4 === 0 ? 'gold' : 'cyan',
+          twinkle: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    // 三组反向旋转的精密陀螺戴森环
+    var gyroRings = [
+      { radius: 0.89, tiltX: 0.95, tiltZ: 0.34, speed: 0.0052, segs: 56, width: 1.9, style: 'cyan', nodes: 6, pulseSpeed: 0.024 },
+      { radius: 0.99, tiltX: -0.74, tiltZ: -0.48, speed: -0.0040, segs: 64, width: 1.35, style: 'indigo', nodes: 8, pulseSpeed: -0.019 },
+      { radius: 0.74, tiltX: 1.44, tiltZ: 0.22, speed: 0.0076, segs: 44, width: 1.2, style: 'gold', nodes: 4, pulseSpeed: 0.030 }
+    ];
+
+    function resize() {
+      var rect = stage.getBoundingClientRect();
+      var prevMobile = isMobileMode;
+      isMobileMode = !isDesktopPointerDevice();
+      size = Math.max(250, Math.floor(Math.min(rect.width, rect.height)));
+      // 移动端限制 dpr <= 1.5，兼顾清晰度与帧率流畅
+      var maxDpr = isMobileMode ? 1.5 : 2;
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      canvas.width = Math.floor(size * dpr);
+      canvas.height = Math.floor(size * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (swarm.length === 0 || prevMobile !== isMobileMode) {
+        buildSwarm();
+      }
+      if (isMobileMode && isDragging) {
+        isDragging = false;
+        canvas.classList.remove('is-dragging');
+      }
+    }
+
     function applyCamera(p) {
-      var q = rotY(p, viewRotY + hoverTiltY);
-      q = rotX(q, viewRotX + hoverTiltX);
-      q = rotZ(q, viewRollZ);
+      var rx = viewRotX + hoverTiltX;
+      var ry = viewRotY + hoverTiltY;
+      var q = rotY(p, ry);
+      q = rotX(q, rx);
       return q;
     }
 
-    function project(cam) {
-      var scale = fov / (fov + cam[2]);
+    function project(p, cx, cy) {
+      var scale = fov / (fov + p[2]);
       return {
-        x: sphereCx + cam[0] * scale,
-        y: sphereCy + cam[1] * scale,
-        z: cam[2],
+        x: cx + p[0] * scale,
+        y: cy + p[1] * scale,
+        z: p[2],
         s: scale
       };
     }
 
-    function spherePoint(lat, lon, r) {
-      var cl = Math.cos(lat);
-      return [r * cl * Math.cos(lon), r * Math.sin(lat), r * cl * Math.sin(lon)];
-    }
+    function drawStarCore(cx, cy, R, isDark, pulse) {
+      var starR = R * 0.275;
+      var haloR = R * (0.74 + pulse * 0.045);
 
-    // 预生成六边形蜂窝图案（用于正面背光侧戴森壳胞）
-    var hexPatternDark = null;
-    var hexPatternLight = null;
-    function createHexPattern(isDark) {
-      var tile = document.createElement('canvas');
-      tile.width = 24;
-      tile.height = 20.78;
-      var tctx = tile.getContext('2d');
-      var r = 8;
-      var h = r * Math.sqrt(3) * 0.5;
-      tctx.strokeStyle = isDark ? 'rgba(110, 196, 255, 0.55)' : 'rgba(147, 210, 255, 0.65)';
-      tctx.lineWidth = 1.05;
-
-      function drawHex(cx, cy) {
-        tctx.beginPath();
-        for (var i = 0; i < 6; i++) {
-          var a = (Math.PI / 3) * i;
-          var x = cx + r * Math.cos(a);
-          var y = cy + r * Math.sin(a);
-          if (i === 0) tctx.moveTo(x, y);
-          else tctx.lineTo(x, y);
-        }
-        tctx.closePath();
-        tctx.stroke();
-      }
-      drawHex(0, 0);
-      drawHex(24, 0);
-      drawHex(12, h);
-      drawHex(0, h * 2);
-      drawHex(24, h * 2);
-      return ctx.createPattern(tile, 'repeat');
-    }
-
-    // 背景深空星尘
-    var bgStars = [];
-    function initBgStars() {
-      bgStars = [];
-      var count = width < 720 ? 55 : 135;
-      for (var i = 0; i < count; i++) {
-        bgStars.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: 0.55 + Math.random() * 1.15,
-          alpha: 0.16 + Math.random() * 0.52,
-          warm: Math.random() > 0.45,
-          phase: Math.random() * Math.PI * 2
-        });
-      }
-    }
-
-    // 构建《戴森球计划》经纬节点壳体（16 条经线 × 6 层纬带 + 南北极扇叶极冠）
-    var LON_STEPS = 16;
-    var LAT_ANGLES = [-1.24, -0.84, -0.44, 0.0, 0.44, 0.84, 1.24];
-    var shellCells = [];
-
-    function hash(a, b) {
-      var v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-      return v - Math.floor(v);
-    }
-
-    for (var li = 0; li < LAT_ANGLES.length - 1; li++) {
-      for (var lj = 0; lj < LON_STEPS; lj++) {
-        var h = hash(li + 1, lj + 3);
-        var state = 'empty';
-        // 复刻参考图：赤道中心留出大片通透视野让恒星炽热闪耀，下方与高纬错落铺设蜂窝板与建造中缺口
-        if (li === 4 && (lj === 1 || lj === 2 || lj === 3 || lj === 7 || lj === 8 || lj === 12 || lj === 13)) {
-          state = 'complete';
-        } else if (li === 4 && (lj === 4 || lj === 9 || lj === 14)) {
-          state = 'building';
-        } else if (li === 1 && (lj === 2 || lj === 3 || lj === 8 || lj === 9 || lj === 13)) {
-          state = 'complete';
-        } else if (li === 1 && (lj === 4 || lj === 10)) {
-          state = 'building';
-        } else if (li === 3 && (lj === 5 || lj === 11)) {
-          state = 'building';
-        } else if (li === 2 && (lj === 6 || lj === 14)) {
-          state = 'building';
-        } else if (li === 5 && (lj === 2 || lj === 7 || lj === 11)) {
-          state = 'complete';
-        } else if (li === 0 && (lj === 1 || lj === 6 || lj === 12)) {
-          state = 'complete';
-        }
-
-        shellCells.push({
-          lat0: LAT_ANGLES[li],
-          lat1: LAT_ANGLES[li + 1],
-          lon0: (lj / LON_STEPS) * Math.PI * 2,
-          lon1: ((lj + 1) / LON_STEPS) * Math.PI * 2,
-          state: state,
-          progress: 0.46 + h * 0.44,
-          arcSeed: h * Math.PI * 2
-        });
-      }
-    }
-
-    // 致密璀璨太阳帆星带（780 颗高密度金白微光太阳帆沿 2 条主星带 + 1 条外环奔流）
-    var sailOrbits = [
-      { radius: 1.12, tiltX: 1.42, tiltZ: 0.22, speed: 0.0054, spread: 0.011, count: 340, glow: true },
-      { radius: 1.48, tiltX: 0.16, tiltZ: -0.05, speed: -0.0042, spread: 0.012, count: 280, glow: true },
-      { radius: 1.28, tiltX: -0.78, tiltZ: 0.56, speed: 0.0034, spread: 0.018, count: 160, glow: false }
-    ];
-    var solarSails = [];
-    sailOrbits.forEach(function (orb, oi) {
-      for (var k = 0; k < orb.count; k++) {
-        solarSails.push({
-          orbit: oi,
-          angle: (k / orb.count) * Math.PI * 2 + (Math.random() - 0.5) * 0.08,
-          rOffset: (Math.random() - 0.5) * orb.spread * 2,
-          yOffset: (Math.random() - 0.5) * orb.spread * 1.4,
-          size: 0.85 + Math.random() * 1.35,
-          bright: Math.random() > 0.25,
-          twinkle: Math.random() * Math.PI * 2
-        });
-      }
-    });
-
-    // 青蓝色「正在吸收太阳帆」粒子流（向建造中节点汇聚）
-    var absorbParticles = [];
-    for (var ap = 0; ap < 46; ap++) {
-      absorbParticles.push({
-        lat: (Math.random() - 0.5) * 2.1,
-        lon: Math.random() * Math.PI * 2,
-        t: Math.random(),
-        speed: 0.008 + Math.random() * 0.012
-      });
-    }
-
-    function measureLayout() {
-      var heroRect = hero.getBoundingClientRect();
-      var stageRect = stage.getBoundingClientRect();
-
-      width = Math.max(320, Math.floor(heroRect.width));
-      height = Math.max(480, Math.floor(heroRect.height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      // 戴森球中心精准对齐右侧 #dyson-stage，向外自由无裁切延展
-      sphereCx = (stageRect.left - heroRect.left) + stageRect.width * 0.52;
-      sphereCy = (stageRect.top - heroRect.top) + stageRect.height * 0.47;
-      var baseDim = Math.min(stageRect.width, stageRect.height);
-      sphereR = width <= 720
-        ? Math.max(122, baseDim * 0.41)
-        : Math.max(175, Math.min(248, baseDim * 0.45));
-
-      hexPatternDark = createHexPattern(true);
-      hexPatternLight = createHexPattern(false);
-      initBgStars();
-    }
-
-    // 绘制《戴森球计划》标志性炽热恒星核 + 水平电影级光晕
-    function drawStar(isDark, pulse) {
-      var starR = sphereR * 0.145;
-      var glowR = sphereR * (0.48 + pulse * 0.03);
-
-      // 1. 电影级水平星芒（Anamorphic Flare）
-      var flareW = sphereR * 2.85;
-      var flareGrad = ctx.createLinearGradient(sphereCx - flareW, sphereCy, sphereCx + flareW, sphereCy);
+      // 1. 外层星冕光晕
+      var outer = ctx.createRadialGradient(cx, cy, starR * 0.14, cx, cy, haloR);
       if (isDark) {
-        flareGrad.addColorStop(0, 'rgba(255, 190, 60, 0)');
-        flareGrad.addColorStop(0.32, 'rgba(255, 196, 70, 0.08)');
-        flareGrad.addColorStop(0.5, 'rgba(255, 240, 180, 0.44)');
-        flareGrad.addColorStop(0.68, 'rgba(255, 196, 70, 0.08)');
-        flareGrad.addColorStop(1, 'rgba(255, 190, 60, 0)');
+        outer.addColorStop(0, 'rgba(255, 252, 238, 0.96)');
+        outer.addColorStop(0.22, 'rgba(251, 191, 36, 0.56)');
+        outer.addColorStop(0.48, 'rgba(56, 189, 248, 0.25)');
+        outer.addColorStop(0.76, 'rgba(99, 102, 241, 0.08)');
+        outer.addColorStop(1, 'rgba(7, 11, 20, 0)');
       } else {
-        flareGrad.addColorStop(0, 'rgba(245, 158, 11, 0)');
-        flareGrad.addColorStop(0.35, 'rgba(245, 158, 11, 0.07)');
-        flareGrad.addColorStop(0.5, 'rgba(251, 191, 36, 0.34)');
-        flareGrad.addColorStop(0.65, 'rgba(245, 158, 11, 0.07)');
-        flareGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        outer.addColorStop(0, 'rgba(255, 253, 242, 0.98)');
+        outer.addColorStop(0.25, 'rgba(245, 158, 11, 0.46)');
+        outer.addColorStop(0.52, 'rgba(37, 99, 235, 0.20)');
+        outer.addColorStop(0.80, 'rgba(99, 102, 241, 0.06)');
+        outer.addColorStop(1, 'rgba(243, 246, 251, 0)');
       }
-      ctx.fillStyle = flareGrad;
-      ctx.fillRect(sphereCx - flareW, sphereCy - 2.2, flareW * 2, 4.4);
-
-      // 2. 外层暖金星冕
-      var halo = ctx.createRadialGradient(sphereCx, sphereCy, starR * 0.35, sphereCx, sphereCy, glowR);
-      if (isDark) {
-        halo.addColorStop(0, 'rgba(255, 250, 215, 0.96)');
-        halo.addColorStop(0.24, 'rgba(255, 210, 64, 0.66)');
-        halo.addColorStop(0.52, 'rgba(245, 140, 20, 0.20)');
-        halo.addColorStop(1, 'rgba(245, 120, 10, 0)');
-      } else {
-        halo.addColorStop(0, 'rgba(255, 252, 224, 0.98)');
-        halo.addColorStop(0.26, 'rgba(251, 191, 36, 0.56)');
-        halo.addColorStop(0.56, 'rgba(245, 158, 11, 0.16)');
-        halo.addColorStop(1, 'rgba(245, 158, 11, 0)');
-      }
-      ctx.fillStyle = halo;
+      ctx.fillStyle = outer;
       ctx.beginPath();
-      ctx.arc(sphereCx, sphereCy, glowR, 0, Math.PI * 2);
+      ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
       ctx.fill();
 
-      // 3. 紧凑炽白金黄恒星本体
-      var core = ctx.createRadialGradient(sphereCx, sphereCy, 0, sphereCx, sphereCy, starR * (1 + pulse * 0.035));
-      core.addColorStop(0, '#FFFFFF');
-      core.addColorStop(0.45, '#FFF5AD');
-      core.addColorStop(0.84, '#FFC824');
-      core.addColorStop(1, 'rgba(245, 158, 11, 0.12)');
+      // 2. 恒星光球内核
+      var coreR = starR * (1 + pulse * 0.032);
+      var core = ctx.createRadialGradient(cx - coreR * 0.16, cy - coreR * 0.16, coreR * 0.05, cx, cy, coreR);
+      if (isDark) {
+        core.addColorStop(0, '#FFFFFF');
+        core.addColorStop(0.42, '#FEF3C7');
+        core.addColorStop(0.80, '#F59E0B');
+        core.addColorStop(1, 'rgba(56, 189, 248, 0.22)');
+      } else {
+        core.addColorStop(0, '#FFFFFF');
+        core.addColorStop(0.42, '#FEF08A');
+        core.addColorStop(0.78, '#F59E0B');
+        core.addColorStop(1, 'rgba(37, 99, 235, 0.24)');
+      }
       ctx.fillStyle = core;
       ctx.beginPath();
-      ctx.arc(sphereCx, sphereCy, starR * (1 + pulse * 0.035), 0, Math.PI * 2);
+      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
       ctx.fill();
+
+      // 3. 精致十字光学星芒
+      var flareLen = starR * (2.0 + pulse * 0.22);
+      ctx.save();
+      ctx.globalAlpha = isDark ? 0.46 : 0.36;
+      var hGrad = ctx.createLinearGradient(cx - flareLen, cy, cx + flareLen, cy);
+      hGrad.addColorStop(0, 'rgba(255,255,255,0)');
+      hGrad.addColorStop(0.5, '#FFFFFF');
+      hGrad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = hGrad;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - flareLen, cy);
+      ctx.lineTo(cx + flareLen, cy);
+      ctx.stroke();
+
+      var vGrad = ctx.createLinearGradient(cx, cy - flareLen * 0.7, cx, cy + flareLen * 0.7);
+      vGrad.addColorStop(0, 'rgba(255,255,255,0)');
+      vGrad.addColorStop(0.5, '#FFFFFF');
+      vGrad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = vGrad;
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - flareLen * 0.7);
+      ctx.lineTo(cx, cy + flareLen * 0.7);
+      ctx.stroke();
+      ctx.restore();
     }
 
     function renderFrame() {
-      ctx.clearRect(0, 0, width, height);
+      ctx.clearRect(0, 0, size, size);
       var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      var pulse = Math.sin(time * 0.05) * 0.5 + 0.5;
-      var bobY = reduceMotion ? 0 : Math.sin(time * 0.018) * 6;
-      var savedCy = sphereCy;
-      sphereCy = savedCy + bobY;
+      var cx = size * 0.5;
+      var cy = size * 0.5;
+      var R = size * 0.415;
+      var pulse = Math.sin(time * 0.045) * 0.5 + 0.5;
 
-      // 0. 深空微尘星海
-      for (var bs = 0; bs < bgStars.length; bs++) {
-        var st = bgStars[bs];
-        var tw = 0.65 + 0.35 * Math.sin(time * 0.035 + st.phase);
-        var a = st.alpha * tw * (isDark ? 0.85 : 0.22);
-        ctx.fillStyle = st.warm
-          ? (isDark ? 'rgba(255, 224, 172, ' + a.toFixed(3) + ')' : 'rgba(180, 120, 30, ' + a.toFixed(3) + ')')
-          : (isDark ? 'rgba(196, 224, 255, ' + a.toFixed(3) + ')' : 'rgba(37, 99, 235, ' + a.toFixed(3) + ')');
-        ctx.fillRect(st.x, st.y, st.r, st.r);
-      }
+      var drawQueue = [];
 
-      var queue = [];
-      var shellSpin = time * 0.0022;
-
-      // 中心恒星入队
-      queue.push({
+      // 中心恒星（z = 0）
+      drawQueue.push({
         z: 0,
-        draw: function () { drawStar(isDark, pulse); }
+        draw: function () { drawStarCore(cx, cy, R, isDark, pulse); }
       });
 
-      // 1. 戴森壳双面弧形壳胞（弧面细分，背面炽金发光，正面暗钢蓝六边形蜂窝 + 建造中青蓝电弧）
-      shellCells.forEach(function (cell) {
-        if (cell.state === 'empty') return;
-        var l0 = cell.lon0 + shellSpin;
-        var l1 = cell.lon1 + shellSpin;
-        var actualLon1 = cell.state === 'building' ? l0 + (l1 - l0) * cell.progress : l1;
-        var lMid = (l0 + actualLon1) * 0.5;
-        var latMid = (cell.lat0 + cell.lat1) * 0.5;
+      // A. 测地线戴森球壳（带 3D 方向光高光 + 精巧交点微光节点）
+      var shellSpin = time * 0.0030;
+      var shellR = R * 0.585;
+      var projectedVerts = shell.verts.map(function (v) {
+        var sp = rotY([v[0] * shellR, v[1] * shellR, v[2] * shellR], shellSpin);
+        var cam = applyCamera(sp);
+        return { cam: cam, pr: project(cam, cx, cy) };
+      });
 
-        // 8 点曲面多边形，紧密贴合球面弧度
-        var rawPts = [
-          spherePoint(cell.lat0, l0, sphereR),
-          spherePoint(cell.lat0, lMid, sphereR),
-          spherePoint(cell.lat0, actualLon1, sphereR),
-          spherePoint(latMid, actualLon1, sphereR),
-          spherePoint(cell.lat1, actualLon1, sphereR),
-          spherePoint(cell.lat1, lMid, sphereR),
-          spherePoint(cell.lat1, l0, sphereR),
-          spherePoint(latMid, l0, sphereR)
-        ];
-        var camPts = rawPts.map(applyCamera);
-        var prPts = camPts.map(project);
-
-        var centerCam = applyCamera(spherePoint(latMid, lMid, sphereR));
-        var avgZ = centerCam[2];
-        var len3 = Math.sqrt(centerCam[0] * centerCam[0] + centerCam[1] * centerCam[1] + centerCam[2] * centerCam[2]) || 1;
-        var outNz = centerCam[2] / len3;
-        var isInnerLit = outNz > 0.04;
-
-        queue.push({
-          z: avgZ,
+      // 顶点微光节点（仅在正面半球闪烁微光，提升工程精细度）
+      projectedVerts.forEach(function (vObj) {
+        if (vObj.cam[2] > R * 0.15) return;
+        var va = Math.max(0.25, Math.min(0.9, 0.72 - vObj.cam[2] / (R * 1.4)));
+        drawQueue.push({
+          z: vObj.cam[2] - 1.5,
           draw: function () {
-            ctx.save();
             ctx.beginPath();
-            ctx.moveTo(prPts[0].x, prPts[0].y);
-            for (var pi = 1; pi < prPts.length; pi++) {
-              ctx.lineTo(prPts[pi].x, prPts[pi].y);
-            }
-            ctx.closePath();
-
-            if (isInnerLit) {
-              // 背面迎光壳胞：炽热金白发光面板 + 暖金微辉光
-              var intensity = Math.min(1, 0.65 + outNz * 0.5);
-              if (isDark) {
-                ctx.shadowColor = 'rgba(255, 224, 130, 0.55)';
-                ctx.shadowBlur = 12;
-              }
-              ctx.fillStyle = isDark
-                ? 'rgba(255, 244, 198, ' + (intensity * (cell.state === 'building' ? 0.78 : 0.94)).toFixed(3) + ')'
-                : 'rgba(255, 214, 92, ' + (intensity * (cell.state === 'building' ? 0.66 : 0.84)).toFixed(3) + ')';
-              ctx.fill();
-              ctx.shadowBlur = 0;
-              ctx.strokeStyle = isDark
-                ? 'rgba(255, 252, 232, 0.92)'
-                : 'rgba(217, 119, 6, 0.68)';
-              ctx.lineWidth = 0.9;
-              ctx.stroke();
-            } else {
-              // 正面背光壳胞：暗钢蓝太阳能板 + 精密六边形蜂窝网格
-              var frontFacing = Math.min(1, 0.55 + Math.abs(outNz) * 0.45);
-              ctx.fillStyle = isDark
-                ? 'rgba(18, 36, 58, ' + (0.86 * frontFacing).toFixed(3) + ')'
-                : 'rgba(25, 52, 92, ' + (0.78 * frontFacing).toFixed(3) + ')';
-              ctx.fill();
-
-              ctx.clip();
-              if (isDark ? hexPatternDark : hexPatternLight) {
-                ctx.fillStyle = isDark ? hexPatternDark : hexPatternLight;
-                ctx.fill();
-              }
-              ctx.restore();
-
-              ctx.beginPath();
-              ctx.moveTo(prPts[0].x, prPts[0].y);
-              for (var qi = 1; qi < prPts.length; qi++) {
-                ctx.lineTo(prPts[qi].x, prPts[qi].y);
-              }
-              ctx.closePath();
-              ctx.strokeStyle = isDark ? 'rgba(220, 182, 108, 0.68)' : 'rgba(166, 118, 36, 0.74)';
-              ctx.lineWidth = 1.05;
-              ctx.stroke();
-
-              // 建造中边缘：青蓝色太阳帆吸收电弧
-              if (cell.state === 'building') {
-                var pTop = prPts[2];
-                var pMid = prPts[3];
-                var pBot = prPts[4];
-                var arcPulse = 0.5 + 0.5 * Math.sin(time * 0.14 + cell.arcSeed);
-                ctx.beginPath();
-                ctx.moveTo(pTop.x, pTop.y);
-                ctx.quadraticCurveTo(
-                  pMid.x + Math.cos(time * 0.08 + cell.arcSeed) * 16,
-                  pMid.y + Math.sin(time * 0.08 + cell.arcSeed) * 16,
-                  pBot.x,
-                  pBot.y
-                );
-                ctx.strokeStyle = 'rgba(56, 189, 248, ' + (0.55 + arcPulse * 0.45).toFixed(3) + ')';
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
-              }
-              return;
-            }
-            ctx.restore();
+            ctx.arc(vObj.pr.x, vObj.pr.y, 1.55 * vObj.pr.s, 0, Math.PI * 2);
+            ctx.fillStyle = isDark
+              ? 'rgba(186, 230, 253, ' + (va * 0.78).toFixed(3) + ')'
+              : 'rgba(37, 99, 235, ' + (va * 0.65).toFixed(3) + ')';
+            ctx.fill();
           }
         });
       });
 
-      // 2. 南北极标志性发光扇叶极冠（Polar Clover Crown）
-      [-1, 1].forEach(function (poleSign) {
-        var poleLat = poleSign * 1.24;
-        var capInner = poleSign * 1.46;
-        for (var blade = 0; blade < 3; blade++) {
-          var b0 = (blade / 3) * Math.PI * 2 + shellSpin * 1.1;
-          var b1 = b0 + 1.15;
-          var poly = [
-            spherePoint(capInner, b0, sphereR),
-            spherePoint(poleLat, b0, sphereR),
-            spherePoint(poleLat, (b0 + b1) * 0.5, sphereR),
-            spherePoint(poleLat, b1, sphereR),
-            spherePoint(capInner, b1, sphereR)
-          ];
-          var cPoly = poly.map(applyCamera);
-          var pPoly = cPoly.map(project);
-          var pZ = (cPoly[0][2] + cPoly[2][2]) * 0.5;
-          queue.push({
-            z: pZ,
+      shell.panels.forEach(function (panel) {
+        var a = projectedVerts[panel.indices[0]];
+        var b = projectedVerts[panel.indices[1]];
+        var c = projectedVerts[panel.indices[2]];
+        var avgZ = (a.cam[2] + b.cam[2] + c.cam[2]) / 3;
+
+        // 表面法向与 3D 方向光点积
+        var ux = b.cam[0] - a.cam[0], uy = b.cam[1] - a.cam[1], uz = b.cam[2] - a.cam[2];
+        var vx = c.cam[0] - a.cam[0], vy = c.cam[1] - a.cam[1], vz = c.cam[2] - a.cam[2];
+        var nx = uy * vz - uz * vy;
+        var ny = uz * vx - ux * vz;
+        var nz = ux * vy - uy * vx;
+        var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
+        var facing = Math.abs(nz);
+        var lightDot = Math.abs(nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2]);
+        var spec = lightDot * lightDot * lightDot;
+        var depthFade = Math.max(0.18, Math.min(1, 0.62 - avgZ / (R * 1.55)));
+
+        drawQueue.push({
+          z: avgZ,
+          draw: function () {
+            ctx.beginPath();
+            ctx.moveTo(a.pr.x, a.pr.y);
+            ctx.lineTo(b.pr.x, b.pr.y);
+            ctx.lineTo(c.pr.x, c.pr.y);
+            ctx.closePath();
+
+            if (panel.filled) {
+              if (isDark) {
+                if (panel.accent) {
+                  ctx.fillStyle = 'rgba(56, 189, 248, ' + ((0.16 + facing * 0.18 + spec * 0.16) * depthFade).toFixed(3) + ')';
+                } else {
+                  ctx.fillStyle = 'rgba(15, 28, 54, ' + ((0.38 + facing * 0.30 + spec * 0.14) * depthFade).toFixed(3) + ')';
+                }
+                ctx.strokeStyle = 'rgba(125, 211, 252, ' + ((0.26 + facing * 0.38 + spec * 0.22) * depthFade).toFixed(3) + ')';
+              } else {
+                if (panel.accent) {
+                  ctx.fillStyle = 'rgba(37, 99, 235, ' + ((0.14 + facing * 0.18 + spec * 0.12) * depthFade).toFixed(3) + ')';
+                } else {
+                  ctx.fillStyle = 'rgba(22, 46, 92, ' + ((0.18 + facing * 0.24 + spec * 0.10) * depthFade).toFixed(3) + ')';
+                }
+                ctx.strokeStyle = 'rgba(37, 99, 235, ' + ((0.24 + facing * 0.38 + spec * 0.18) * depthFade).toFixed(3) + ')';
+              }
+              ctx.fill();
+              ctx.lineWidth = 0.85 * a.pr.s;
+              ctx.stroke();
+            } else {
+              ctx.strokeStyle = isDark
+                ? 'rgba(148, 163, 184, ' + (0.14 * depthFade).toFixed(3) + ')'
+                : 'rgba(37, 99, 235, ' + (0.13 * depthFade).toFixed(3) + ')';
+              ctx.lineWidth = 0.65 * a.pr.s;
+              ctx.stroke();
+            }
+          }
+        });
+      });
+
+      // B. 24 片立体赤道能量采集巨环 + 能量汲取光丝
+      var eqSegs = 24;
+      var eqInner = R * 0.725;
+      var eqOuter = R * 0.825;
+      var eqSpin = -time * 0.0064;
+      for (var i = 0; i < eqSegs; i++) {
+        if (i % 6 === 5) continue;
+        var a0 = (i / eqSegs) * Math.PI * 2 + eqSpin;
+        var a1 = ((i + 0.78) / eqSegs) * Math.PI * 2 + eqSpin;
+
+        var pts = [
+          [Math.cos(a0) * eqInner, 0, Math.sin(a0) * eqInner],
+          [Math.cos(a1) * eqInner, 0, Math.sin(a1) * eqInner],
+          [Math.cos(a1) * eqOuter, 0, Math.sin(a1) * eqOuter],
+          [Math.cos(a0) * eqOuter, 0, Math.sin(a0) * eqOuter]
+        ].map(function (pt) {
+          pt = rotX(pt, 0.22);
+          pt = rotZ(pt, -0.18);
+          var cam = applyCamera(pt);
+          return { cam: cam, pr: project(cam, cx, cy) };
+        });
+
+        var segZ = (pts[0].cam[2] + pts[1].cam[2] + pts[2].cam[2] + pts[3].cam[2]) * 0.25;
+        var segDepth = Math.max(0.24, Math.min(1, 0.68 - segZ / (R * 1.6)));
+        var isRelay = (i % 6 === 2);
+
+        (function (pList, dFactor, relay) {
+          drawQueue.push({
+            z: segZ,
             draw: function () {
               ctx.beginPath();
-              ctx.moveTo(pPoly[0].x, pPoly[0].y);
-              for (var idx = 1; idx < pPoly.length; idx++) {
-                ctx.lineTo(pPoly[idx].x, pPoly[idx].y);
-              }
+              ctx.moveTo(pList[0].pr.x, pList[0].pr.y);
+              ctx.lineTo(pList[1].pr.x, pList[1].pr.y);
+              ctx.lineTo(pList[2].pr.x, pList[2].pr.y);
+              ctx.lineTo(pList[3].pr.x, pList[3].pr.y);
               ctx.closePath();
-              ctx.fillStyle = isDark ? 'rgba(255, 244, 198, 0.88)' : 'rgba(245, 184, 52, 0.78)';
+
+              if (isDark) {
+                ctx.fillStyle = relay
+                  ? 'rgba(251, 191, 36, ' + (0.36 * dFactor).toFixed(3) + ')'
+                  : 'rgba(20, 36, 66, ' + (0.72 * dFactor).toFixed(3) + ')';
+                ctx.strokeStyle = relay
+                  ? 'rgba(253, 224, 71, ' + (0.88 * dFactor).toFixed(3) + ')'
+                  : 'rgba(56, 189, 248, ' + (0.60 * dFactor).toFixed(3) + ')';
+              } else {
+                ctx.fillStyle = relay
+                  ? 'rgba(245, 158, 11, ' + (0.38 * dFactor).toFixed(3) + ')'
+                  : 'rgba(28, 56, 108, ' + (0.44 * dFactor).toFixed(3) + ')';
+                ctx.strokeStyle = relay
+                  ? 'rgba(217, 119, 6, ' + (0.86 * dFactor).toFixed(3) + ')'
+                  : 'rgba(37, 99, 235, ' + (0.62 * dFactor).toFixed(3) + ')';
+              }
               ctx.fill();
+              ctx.lineWidth = 1.05;
+              ctx.stroke();
+
+              // 朝向恒星的内缘能量发光边
+              ctx.beginPath();
+              ctx.moveTo(pList[0].pr.x, pList[0].pr.y);
+              ctx.lineTo(pList[1].pr.x, pList[1].pr.y);
+              ctx.strokeStyle = isDark
+                ? 'rgba(253, 224, 71, ' + (0.76 * dFactor).toFixed(3) + ')'
+                : 'rgba(245, 158, 11, ' + (0.70 * dFactor).toFixed(3) + ')';
+              ctx.lineWidth = 1.65;
+              ctx.stroke();
+
+              // 中继节点向恒星延伸的脉冲能量光丝
+              if (relay && dFactor > 0.52) {
+                var mx = (pList[0].pr.x + pList[1].pr.x) * 0.5;
+                var my = (pList[0].pr.y + pList[1].pr.y) * 0.5;
+                var beamGrad = ctx.createLinearGradient(mx, my, cx, cy);
+                beamGrad.addColorStop(0, isDark ? 'rgba(56, 189, 248, 0.58)' : 'rgba(37, 99, 235, 0.44)');
+                beamGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.beginPath();
+                ctx.moveTo(mx, my);
+                ctx.lineTo(cx, cy);
+                ctx.strokeStyle = beamGrad;
+                ctx.lineWidth = 1.15;
+                ctx.stroke();
+              }
             }
           });
-        }
-      });
+        })(pts, segDepth, isRelay);
+      }
 
-      // 3. 经纬金铜色桁架骨架 + 交点戴森节点环
-      // 纬线
-      LAT_ANGLES.forEach(function (lat) {
-        var segs = LON_STEPS * 2;
+      // C. 三组反向陀螺戴森环 + 轨道能量脉冲弧
+      gyroRings.forEach(function (ring) {
+        var r = R * ring.radius;
+        var spin = time * ring.speed;
+        var segCount = isMobileMode ? Math.round(ring.segs * 0.72) : ring.segs;
         var prev = null;
-        for (var j = 0; j <= segs; j++) {
-          var lon = (j / segs) * Math.PI * 2 + shellSpin;
-          var cam = applyCamera(spherePoint(lat, lon, sphereR));
-          var pr = project(cam);
+
+        for (var k = 0; k <= segCount; k++) {
+          var ang = (k / segCount) * Math.PI * 2 + spin;
+          var pt = [Math.cos(ang) * r, 0, Math.sin(ang) * r];
+          pt = rotX(pt, ring.tiltX);
+          pt = rotZ(pt, ring.tiltZ);
+          var cam = applyCamera(pt);
+          var pr = project(cam, cx, cy);
+
           if (prev) {
-            var mz = (prev.cam[2] + cam[2]) * 0.5;
-            var alpha = Math.max(0.18, Math.min(0.88, 0.60 - mz / (sphereR * 2.1)));
-            (function (a, b, al) {
-              queue.push({
-                z: mz,
+            var midZ = (prev.cam[2] + cam[2]) * 0.5;
+            var alpha = Math.max(0.14, Math.min(0.95, 0.62 - midZ / (R * 1.55)));
+            var isDashGap = (ring.style === 'indigo' && k % 4 === 0);
+
+            if (!isDashGap) {
+              (function (p0, p1, aVal, w, st) {
+                drawQueue.push({
+                  z: midZ,
+                  draw: function () {
+                    ctx.beginPath();
+                    ctx.moveTo(p0.pr.x, p0.pr.y);
+                    ctx.lineTo(p1.pr.x, p1.pr.y);
+                    if (st === 'cyan') {
+                      ctx.strokeStyle = isDark
+                        ? 'rgba(56, 189, 248, ' + (aVal * 0.86).toFixed(3) + ')'
+                        : 'rgba(37, 99, 235, ' + (aVal * 0.74).toFixed(3) + ')';
+                    } else if (st === 'indigo') {
+                      ctx.strokeStyle = isDark
+                        ? 'rgba(129, 140, 248, ' + (aVal * 0.76).toFixed(3) + ')'
+                        : 'rgba(79, 70, 229, ' + (aVal * 0.64).toFixed(3) + ')';
+                    } else {
+                      ctx.strokeStyle = isDark
+                        ? 'rgba(251, 191, 36, ' + (aVal * 0.74).toFixed(3) + ')'
+                        : 'rgba(217, 119, 6, ' + (aVal * 0.66).toFixed(3) + ')';
+                    }
+                    ctx.lineWidth = w * p1.pr.s;
+                    ctx.stroke();
+                  }
+                });
+              })(prev, { cam: cam, pr: pr }, alpha, ring.width, ring.style);
+            }
+          }
+
+          if (k < segCount && k % Math.max(1, Math.floor(segCount / ring.nodes)) === 0) {
+            var nodeAlpha = Math.max(0.26, Math.min(1, 0.74 - cam[2] / (R * 1.5)));
+            (function (np, na, st) {
+              drawQueue.push({
+                z: np.cam[2] - 2,
                 draw: function () {
                   ctx.beginPath();
-                  ctx.moveTo(a.pr.x, a.pr.y);
-                  ctx.lineTo(b.pr.x, b.pr.y);
-                  ctx.strokeStyle = isDark
-                    ? 'rgba(224, 186, 114, ' + al.toFixed(3) + ')'
-                    : 'rgba(164, 114, 34, ' + (al * 0.78).toFixed(3) + ')';
-                  ctx.lineWidth = 1.15 * b.pr.s;
-                  ctx.stroke();
+                  ctx.arc(np.pr.x, np.pr.y, 2.55 * np.pr.s, 0, Math.PI * 2);
+                  ctx.fillStyle = st === 'gold'
+                    ? (isDark ? 'rgba(253, 224, 71, ' + na.toFixed(3) + ')' : 'rgba(217, 119, 6, ' + na.toFixed(3) + ')')
+                    : (isDark ? 'rgba(186, 230, 253, ' + na.toFixed(3) + ')' : 'rgba(37, 99, 235, ' + na.toFixed(3) + ')');
+                  ctx.fill();
                 }
               });
-            })(prev, { cam: cam, pr: pr }, alpha);
+            })({ cam: cam, pr: pr }, nodeAlpha, ring.style);
           }
-          // 偶数交点绘制戴森节点小圆环
-          if (j < segs && j % 2 === 0) {
-            var na = Math.max(0.24, Math.min(0.95, 0.66 - cam[2] / (sphereR * 1.9)));
-            (function (np, al) {
-              queue.push({
-                z: np.cam[2] - 1,
-                draw: function () {
-                  ctx.beginPath();
-                  ctx.arc(np.pr.x, np.pr.y, 2.2 * np.pr.s, 0, Math.PI * 2);
-                  ctx.strokeStyle = isDark
-                    ? 'rgba(255, 224, 152, ' + al.toFixed(3) + ')'
-                    : 'rgba(180, 122, 28, ' + al.toFixed(3) + ')';
-                  ctx.lineWidth = 1.0;
-                  ctx.stroke();
-                }
-              });
-            })({ cam: cam, pr: pr }, na);
-          }
+
           prev = { cam: cam, pr: pr };
         }
-      });
 
-      // 经线
-      for (var mj = 0; mj < LON_STEPS; mj++) {
-        var mlon = (mj / LON_STEPS) * Math.PI * 2 + shellSpin;
-        var prevM = null;
-        for (var mi = 0; mi < LAT_ANGLES.length; mi++) {
-          var camM = applyCamera(spherePoint(LAT_ANGLES[mi], mlon, sphereR));
-          var prM = project(camM);
-          if (prevM) {
-            var mmz = (prevM.cam[2] + camM[2]) * 0.5;
-            var mal = Math.max(0.16, Math.min(0.84, 0.56 - mmz / (sphereR * 2.1)));
-            (function (a, b, al) {
-              queue.push({
-                z: mmz,
-                draw: function () {
-                  ctx.beginPath();
-                  ctx.moveTo(a.pr.x, a.pr.y);
-                  ctx.lineTo(b.pr.x, b.pr.y);
-                  ctx.strokeStyle = isDark
-                    ? 'rgba(218, 178, 108, ' + al.toFixed(3) + ')'
-                    : 'rgba(156, 108, 32, ' + (al * 0.72).toFixed(3) + ')';
-                  ctx.lineWidth = 1.05 * b.pr.s;
-                  ctx.stroke();
-                }
-              });
-            })(prevM, { cam: camM, pr: prM }, mal);
-          }
-          prevM = { cam: camM, pr: prM };
-        }
-      }
-
-      // 4. 工业双轨阶梯式赤道桁架巨环（斜穿戴森球正面，向太空两侧延展！）
-      var trackR = sphereR * 2.15;
-      var trackGap = sphereR * 0.044;
-      var trackSegs = 88;
-      var trackSpin = -time * 0.0022;
-      var prevUp = null;
-      var prevDn = null;
-
-      for (var tk = 0; tk <= trackSegs; tk++) {
-        var ta = (tk / trackSegs) * Math.PI * 2 + trackSpin;
-        var pUp = rotX([Math.cos(ta) * trackR, -trackGap, Math.sin(ta) * trackR], 0.04);
-        var pDn = rotX([Math.cos(ta) * trackR, trackGap, Math.sin(ta) * trackR], 0.04);
-        var cUp = applyCamera(pUp);
-        var cDn = applyCamera(pDn);
-        var prUp = project(cUp);
-        var prDn = project(cDn);
-
-        if (prevUp && prevDn) {
-          var tz = (prevUp.cam[2] + cUp[2]) * 0.5;
-          var tAlpha = Math.max(0.12, Math.min(0.95, 0.64 - tz / (sphereR * 2.6)));
-          var hasGate = (tk % 6 === 0);
-
-          (function (u0, u1, d0, d1, al, gate) {
-            queue.push({
-              z: tz,
-              draw: function () {
-                var railColor = isDark
-                  ? 'rgba(238, 198, 126, ' + al.toFixed(3) + ')'
-                  : 'rgba(164, 114, 34, ' + (al * 0.82).toFixed(3) + ')';
-                // 上下双轨
-                ctx.beginPath();
-                ctx.moveTo(u0.pr.x, u0.pr.y);
-                ctx.lineTo(u1.pr.x, u1.pr.y);
-                ctx.moveTo(d0.pr.x, d0.pr.y);
-                ctx.lineTo(d1.pr.x, d1.pr.y);
-                ctx.strokeStyle = railColor;
-                ctx.lineWidth = 1.65 * u1.pr.s;
-                ctx.stroke();
-
-                // 阶梯横撑
-                ctx.beginPath();
-                ctx.moveTo(u1.pr.x, u1.pr.y);
-                ctx.lineTo(d1.pr.x, d1.pr.y);
-                ctx.strokeStyle = isDark
-                  ? 'rgba(210, 170, 102, ' + (al * 0.72).toFixed(3) + ')'
-                  : 'rgba(148, 104, 34, ' + (al * 0.65).toFixed(3) + ')';
-                ctx.lineWidth = 1.05 * u1.pr.s;
-                ctx.stroke();
-
-                // 周期性工业圆形环门节点
-                if (gate) {
-                  var gx = (u1.pr.x + d1.pr.x) * 0.5;
-                  var gy = (u1.pr.y + d1.pr.y) * 0.5;
-                  var gr = Math.max(3, Math.hypot(u1.pr.x - d1.pr.x, u1.pr.y - d1.pr.y) * 0.62);
-                  ctx.beginPath();
-                  ctx.arc(gx, gy, gr, 0, Math.PI * 2);
-                  ctx.strokeStyle = railColor;
-                  ctx.lineWidth = 1.45;
-                  ctx.stroke();
-                }
-              }
-            });
-          })(prevUp, { cam: cUp, pr: prUp }, prevDn, { cam: cDn, pr: prDn }, tAlpha, hasGate);
-        }
-        prevUp = { cam: cUp, pr: prUp };
-        prevDn = { cam: cDn, pr: prDn };
-      }
-
-      // 轨道上的青蓝能量枢纽站（复刻参考图左侧蓝色发光四翼枢纽）
-      var hubAngle = -2.28 + trackSpin;
-      var hubCam = applyCamera(rotX([Math.cos(hubAngle) * trackR, 0, Math.sin(hubAngle) * trackR], 0.04));
-      var hubPr = project(hubCam);
-      queue.push({
-        z: hubCam[2] - 4,
-        draw: function () {
-          var r = 11 * hubPr.s;
-          var hGlow = ctx.createRadialGradient(hubPr.x, hubPr.y, r * 0.2, hubPr.x, hubPr.y, r * 2.4);
-          hGlow.addColorStop(0, 'rgba(56, 189, 248, 0.95)');
-          hGlow.addColorStop(0.4, 'rgba(14, 165, 233, 0.42)');
-          hGlow.addColorStop(1, 'rgba(14, 165, 233, 0)');
-          ctx.fillStyle = hGlow;
-          ctx.beginPath();
-          ctx.arc(hubPr.x, hubPr.y, r * 2.4, 0, Math.PI * 2);
-          ctx.fill();
-
-          // 4 根工业辐射翼片
-          ctx.strokeStyle = isDark ? 'rgba(148, 197, 248, 0.85)' : 'rgba(30, 64, 128, 0.85)';
-          ctx.lineWidth = 2.0 * hubPr.s;
-          for (var f = 0; f < 4; f++) {
-            var fa = (f * Math.PI) / 2 + Math.PI / 4;
+        // 沿环高速掠过的能量脉冲微光点
+        var pAng = time * ring.pulseSpeed;
+        var pHead = applyCamera(rotZ(rotX([Math.cos(pAng) * r, 0, Math.sin(pAng) * r], ring.tiltX), ring.tiltZ));
+        var pTail = applyCamera(rotZ(rotX([Math.cos(pAng - 0.16 * Math.sign(ring.pulseSpeed)) * r, 0, Math.sin(pAng - 0.16 * Math.sign(ring.pulseSpeed)) * r], ring.tiltX), ring.tiltZ));
+        var hp = project(pHead, cx, cy);
+        var tp = project(pTail, cx, cy);
+        drawQueue.push({
+          z: pHead[2] - 3,
+          draw: function () {
+            var g = ctx.createLinearGradient(hp.x, hp.y, tp.x, tp.y);
+            var headColor = ring.style === 'gold'
+              ? (isDark ? 'rgba(254, 240, 138, 0.96)' : 'rgba(245, 158, 11, 0.92)')
+              : (isDark ? 'rgba(224, 242, 254, 0.96)' : 'rgba(37, 99, 235, 0.90)');
+            g.addColorStop(0, headColor);
+            g.addColorStop(1, 'rgba(56, 189, 248, 0)');
             ctx.beginPath();
-            ctx.moveTo(hubPr.x + Math.cos(fa) * r * 0.7, hubPr.y + Math.sin(fa) * r * 0.7);
-            ctx.lineTo(hubPr.x + Math.cos(fa) * r * 1.75, hubPr.y + Math.sin(fa) * r * 1.75);
+            ctx.moveTo(hp.x, hp.y);
+            ctx.lineTo(tp.x, tp.y);
+            ctx.strokeStyle = g;
+            ctx.lineWidth = 2.4 * hp.s;
+            ctx.lineCap = 'round';
             ctx.stroke();
           }
-
-          ctx.beginPath();
-          ctx.arc(hubPr.x, hubPr.y, r * 0.78, 0, Math.PI * 2);
-          ctx.fillStyle = '#0C192C';
-          ctx.fill();
-          ctx.strokeStyle = '#38BDF8';
-          ctx.lineWidth = 1.8;
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.arc(hubPr.x, hubPr.y, r * 0.42, 0, Math.PI * 2);
-          ctx.fillStyle = '#E0F2FE';
-          ctx.fill();
-        }
+        });
       });
 
-      // 伊卡洛斯风蓝色高速跃迁尾迹（沿轨道穿梭）
-      var shipAng = (time * 0.014) % (Math.PI * 2);
-      var shipHead = applyCamera(rotX([Math.cos(shipAng) * (sphereR * 1.12), 0, Math.sin(shipAng) * (sphereR * 1.12)], 0.14));
-      var shipTail = applyCamera(rotX([Math.cos(shipAng - 0.18) * (sphereR * 1.12), 0, Math.sin(shipAng - 0.18) * (sphereR * 1.12)], 0.14));
-      var sHeadPr = project(shipHead);
-      var sTailPr = project(shipTail);
-      queue.push({
-        z: shipHead[2] - 2,
-        draw: function () {
-          var sg = ctx.createLinearGradient(sHeadPr.x, sHeadPr.y, sTailPr.x, sTailPr.y);
-          sg.addColorStop(0, 'rgba(224, 242, 254, 0.96)');
-          sg.addColorStop(0.35, 'rgba(56, 189, 248, 0.85)');
-          sg.addColorStop(1, 'rgba(99, 102, 241, 0)');
-          ctx.beginPath();
-          ctx.moveTo(sHeadPr.x, sHeadPr.y);
-          ctx.lineTo(sTailPr.x, sTailPr.y);
-          ctx.strokeStyle = sg;
-          ctx.lineWidth = 2.8 * sHeadPr.s;
-          ctx.lineCap = 'round';
-          ctx.stroke();
-        }
-      });
-
-      // 5A. 主太阳帆星带柔和发光底带（还原参考图里璀璨的太阳帆光河质感）
-      sailOrbits.forEach(function (orb) {
-        if (!orb.glow) return;
-        var segs = 64;
-        var r = sphereR * orb.radius;
-        var prevS = null;
-        for (var k = 0; k <= segs; k++) {
-          var ang = (k / segs) * Math.PI * 2;
-          var pt = [Math.cos(ang) * r, 0, Math.sin(ang) * r];
-          pt = rotX(pt, orb.tiltX);
-          pt = rotZ(pt, orb.tiltZ);
-          var cam = applyCamera(pt);
-          var pr = project(cam);
-          if (prevS) {
-            var mz = (prevS.cam[2] + cam[2]) * 0.5;
-            var al = Math.max(0.10, Math.min(0.55, 0.36 - mz / (sphereR * 2.5)));
-            (function (a, b, alpha) {
-              queue.push({
-                z: mz + 1,
-                draw: function () {
-                  ctx.beginPath();
-                  ctx.moveTo(a.pr.x, a.pr.y);
-                  ctx.lineTo(b.pr.x, b.pr.y);
-                  ctx.strokeStyle = isDark
-                    ? 'rgba(255, 224, 150, ' + alpha.toFixed(3) + ')'
-                    : 'rgba(217, 138, 22, ' + (alpha * 0.72).toFixed(3) + ')';
-                  ctx.lineWidth = 3.2 * b.pr.s;
-                  ctx.stroke();
-                }
-              });
-            })(prevS, { cam: cam, pr: pr }, al);
-          }
-          prevS = { cam: cam, pr: pr };
-        }
-      });
-
-      // 5B. 780 颗璀璨太阳帆轨道流（致密金白微光星带）
-      var speedBoost = isHovering ? 1.55 : 1.0;
-      for (var si = 0; si < solarSails.length; si++) {
-        var sail = solarSails[si];
-        var orb = sailOrbits[sail.orbit];
+      // D. 戴森云微卫星群（真正的前后深度遮挡）
+      var speedBoost = (!isMobileMode && isHovering) ? 1.55 : 1.0;
+      for (var si = 0; si < swarm.length; si++) {
+        var sat = swarm[si];
         if (!reduceMotion) {
-          sail.angle += orb.speed * speedBoost;
+          sat.angle += sat.speed * speedBoost;
         }
-        var sr = sphereR * (orb.radius + sail.rOffset);
-        var sp = [Math.cos(sail.angle) * sr, sail.yOffset * sphereR, Math.sin(sail.angle) * sr];
-        sp = rotX(sp, orb.tiltX);
-        sp = rotZ(sp, orb.tiltZ);
-        var scam = applyCamera(sp);
-        var spr = project(scam);
-        var twk = 0.65 + 0.35 * Math.sin(time * 0.12 + sail.twinkle);
-        var sal = Math.max(0.24, Math.min(1, (0.82 - scam[2] / (sphereR * 2.3)) * twk));
+        var sr = R * sat.radius;
+        var pt = [Math.cos(sat.angle) * sr, 0, Math.sin(sat.angle) * sr];
+        pt = rotX(pt, sat.tiltX);
+        pt = rotZ(pt, sat.tiltZ);
+        var cam = applyCamera(pt);
+        var pr = project(cam, cx, cy);
 
-        (function (p, sz, al, bright) {
-          queue.push({
+        var twinkle = 0.65 + 0.35 * Math.sin(time * 0.08 + sat.twinkle);
+        var alpha = Math.max(0.16, Math.min(0.98, (0.66 - cam[2] / (R * 1.6)) * twinkle));
+
+        (function (p, sz, al, kind) {
+          drawQueue.push({
             z: p.z,
             draw: function () {
-              var s = sz * p.s * 1.18;
-              if (bright) {
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, sz * p.s, 0, Math.PI * 2);
+              if (kind === 'gold') {
                 ctx.fillStyle = isDark
-                  ? 'rgba(255, 250, 224, ' + al.toFixed(3) + ')'
+                  ? 'rgba(253, 224, 71, ' + al.toFixed(3) + ')'
                   : 'rgba(217, 119, 6, ' + (al * 0.92).toFixed(3) + ')';
               } else {
                 ctx.fillStyle = isDark
-                  ? 'rgba(255, 212, 112, ' + (al * 0.88).toFixed(3) + ')'
-                  : 'rgba(180, 108, 22, ' + (al * 0.80).toFixed(3) + ')';
+                  ? 'rgba(125, 211, 252, ' + al.toFixed(3) + ')'
+                  : 'rgba(37, 99, 235, ' + (al * 0.86).toFixed(3) + ')';
               }
-              ctx.fillRect(p.x - s * 0.5, p.y - s * 0.5, s, s);
-            }
-          });
-        })(spr, sail.size, sal, sail.bright);
-      }
-
-      // 6. 青蓝色太阳帆吸收粒子流（向球壳汇集）
-      for (var ai = 0; ai < absorbParticles.length; ai++) {
-        var ap = absorbParticles[ai];
-        if (!reduceMotion) {
-          ap.t += ap.speed;
-          if (ap.t >= 1) ap.t = 0;
-        }
-        var ar = sphereR * (1.26 - ap.t * 0.26);
-        var acam = applyCamera(spherePoint(ap.lat, ap.lon + shellSpin + ap.t * 0.22, ar));
-        var apr = project(acam);
-        var aal = Math.sin(ap.t * Math.PI) * Math.max(0.2, Math.min(0.95, 0.72 - acam[2] / (sphereR * 2.0)));
-        (function (p, al) {
-          queue.push({
-            z: p.z,
-            draw: function () {
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, 1.45 * p.s, 0, Math.PI * 2);
-              ctx.fillStyle = 'rgba(56, 189, 248, ' + al.toFixed(3) + ')';
               ctx.fill();
             }
           });
-        })(apr, aal);
+        })(pr, sat.size, alpha, sat.kind);
       }
 
-      // 严格由远到近深度排序渲染（Painter's Algorithm）
-      queue.sort(function (a, b) {
+      // 严格按相机空间 Z 从远到近绘制
+      drawQueue.sort(function (a, b) {
         return b.z - a.z;
       });
-      for (var q = 0; q < queue.length; q++) {
-        queue[q].draw();
+      for (var d = 0; d < drawQueue.length; d++) {
+        drawQueue[d].draw();
       }
-
-      sphereCy = savedCy;
     }
 
     function animate() {
-      if (!document.hidden) {
+      if (!document.hidden && isHeroVisible) {
         if (!reduceMotion) {
           time += 1;
           if (!isDragging) {
-            viewRotY += 0.0018 + velY;
+            viewRotY += 0.0024 + velY;
             viewRotX += velX;
             velX *= 0.94;
             velY *= 0.94;
-            viewRotX = Math.max(-1.15, Math.min(1.15, viewRotX));
+            viewRotX = Math.max(-1.25, Math.min(1.25, viewRotX));
           }
           hoverTiltX += (targetHoverX - hoverTiltX) * 0.07;
           hoverTiltY += (targetHoverY - hoverTiltY) * 0.07;
@@ -901,49 +721,61 @@
       }
     }
 
-    // 在右侧开放舞台支持 360° 拖拽与惯性旋转
-    stage.addEventListener('pointerdown', function (e) {
+    // 首屏滑出视口时自动休眠渲染，提升整页特别是移动端的滚动流畅度
+    if ('IntersectionObserver' in window && hero) {
+      var heroVisObserver = new IntersectionObserver(function (entries) {
+        isHeroVisible = entries[0].isIntersecting;
+      }, { threshold: 0.01 });
+      heroVisObserver.observe(hero);
+    }
+
+    // 仅桌面鼠标设备支持 360° 手动拖拽与悬停响应；手机/触屏完全禁用手动旋转
+    canvas.addEventListener('pointerdown', function (e) {
+      if (isMobileMode || e.pointerType !== 'mouse') return;
       isDragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
       velX = 0;
       velY = 0;
-      stage.classList.add('is-dragging');
-      if (stage.setPointerCapture) {
-        try { stage.setPointerCapture(e.pointerId); } catch (err) { }
+      canvas.classList.add('is-dragging');
+      if (canvas.setPointerCapture) {
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) { }
       }
     });
 
     window.addEventListener('pointermove', function (e) {
-      if (isDragging) {
-        var dx = e.clientX - lastX;
-        var dy = e.clientY - lastY;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        viewRotY += dx * 0.007;
-        viewRotX += dy * 0.006;
-        velY = dx * 0.0018;
-        velX = dy * 0.0014;
-      }
+      if (!isDragging || isMobileMode || e.pointerType !== 'mouse') return;
+      var dx = e.clientX - lastX;
+      var dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      viewRotY += dx * 0.0075;
+      viewRotX += dy * 0.0065;
+      velY = dx * 0.0018;
+      velX = dy * 0.0014;
     }, { passive: true });
 
     function endDrag() {
       if (!isDragging) return;
       isDragging = false;
-      stage.classList.remove('is-dragging');
+      canvas.classList.remove('is-dragging');
     }
 
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', endDrag);
 
-    stage.addEventListener('pointerenter', function () { isHovering = true; });
+    stage.addEventListener('pointerenter', function (e) {
+      if (isMobileMode || e.pointerType !== 'mouse') return;
+      isHovering = true;
+    });
+
     stage.addEventListener('pointermove', function (e) {
-      if (isDragging || e.pointerType !== 'mouse') return;
+      if (isDragging || isMobileMode || e.pointerType !== 'mouse') return;
       var rect = stage.getBoundingClientRect();
       var nx = (e.clientX - rect.left) / rect.width - 0.5;
       var ny = (e.clientY - rect.top) / rect.height - 0.5;
-      targetHoverY = nx * 0.28;
-      targetHoverX = -ny * 0.22;
+      targetHoverY = nx * 0.30;
+      targetHoverX = -ny * 0.24;
     }, { passive: true });
 
     stage.addEventListener('pointerleave', function () {
@@ -952,10 +784,8 @@
       targetHoverY = 0;
     });
 
-    window.addEventListener('resize', measureLayout);
-    window.addEventListener('load', measureLayout);
-    measureLayout();
-
+    window.addEventListener('resize', resize);
+    resize();
     if (reduceMotion) {
       renderFrame();
     } else {
@@ -963,19 +793,20 @@
     }
   })();
 
-  /* ===== 3. 卡片光晕追踪 + 3D 微倾斜 ===== */
+  /* ===== 3. 卡片光晕追踪 + 3D 微倾斜（仅桌面端） ===== */
   document.querySelectorAll('.tilt-card').forEach(function (card) {
     var isLarge = card.classList.contains('showcase-hero-card') || card.classList.contains('gallery-card');
     var maxTilt = isLarge ? 1.8 : 3.4;
 
     card.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || !isDesktopPointerDevice()) return;
       var rect = card.getBoundingClientRect();
       var x = e.clientX - rect.left;
       var y = e.clientY - rect.top;
       card.style.setProperty('--mx', x + 'px');
       card.style.setProperty('--my', y + 'px');
 
-      if (!reduceMotion && e.pointerType === 'mouse' && window.innerWidth > 920) {
+      if (!reduceMotion) {
         var rx = -((y / rect.height) - 0.5) * maxTilt * 2;
         var ry = ((x / rect.width) - 0.5) * maxTilt * 2;
         card.style.setProperty('--tx', rx.toFixed(2) + 'deg');
