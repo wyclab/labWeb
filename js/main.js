@@ -368,6 +368,13 @@
     });
   });
 
+  document.querySelectorAll('[data-scroll-to]').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      scrollToSection(link.getAttribute('data-scroll-to'));
+    });
+  });
+
   if (brandTop) {
     brandTop.addEventListener('click', function (e) {
       e.preventDefault();
