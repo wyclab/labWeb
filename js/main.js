@@ -243,11 +243,24 @@
     });
   });
 
-  /* ===== 4. 悬浮胶囊导航滑动指示器 + 滚动进度光轨 ===== */
+  /* ===== 4. 悬浮胶囊导航滑动指示器 + 滚动进度光轨（缓存几何，杜绝滚动重排） ===== */
   var navHovered = false;
+  var sectionPositions = [];
+  var scrollableHeight = 1;
+
+  function cacheLayoutMetrics() {
+    scrollableHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    sectionPositions = navLinks.map(function (link) {
+      var target = document.getElementById(link.getAttribute('data-section'));
+      return {
+        link: link,
+        top: target ? target.offsetTop : Infinity
+      };
+    });
+  }
 
   function moveNavPill(item) {
-    if (!navPill || !navCenter) return;
+    if (!navPill || !navCenter || window.innerWidth <= 720) return;
     if (!item) {
       navPill.style.opacity = '0';
       return;
@@ -268,28 +281,31 @@
   function currentSectionLink() {
     var scrollLine = window.pageYOffset + 190;
     var active = null;
-    navLinks.forEach(function (link) {
-      var target = document.getElementById(link.getAttribute('data-section'));
-      if (target && target.offsetTop <= scrollLine) {
-        active = link;
+    for (var i = 0; i < sectionPositions.length; i++) {
+      if (sectionPositions[i].top <= scrollLine) {
+        active = sectionPositions[i].link;
       }
-    });
+    }
     return active;
   }
 
+  var lastActiveLink = null;
   function syncNav() {
+    var y = window.pageYOffset;
     if (siteNav) {
-      siteNav.classList.toggle('is-scrolled', window.pageYOffset > 24);
+      siteNav.classList.toggle('is-scrolled', y > 24);
     }
     if (navProgress) {
-      var scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      var ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.pageYOffset / scrollable)) : 0;
+      var ratio = Math.min(1, Math.max(0, y / scrollableHeight));
       navProgress.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
     }
-    if (navHovered) return;
+    if (navHovered || window.innerWidth <= 720) return;
     var active = currentSectionLink();
-    setActiveLink(active);
-    moveNavPill(active);
+    if (active !== lastActiveLink) {
+      lastActiveLink = active;
+      setActiveLink(active);
+      moveNavPill(active);
+    }
   }
 
   if (navCenter) {
@@ -360,25 +376,25 @@
     });
   }
 
-  /* ===== 6. 滚动渐显 ===== */
+  /* ===== 6. 滚动渐显（移动端直接全显零延迟，桌面端提前 140px 预触发） ===== */
   var revealItems = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
-  if ('IntersectionObserver' in window) {
+  if (!isDesktopPointerDevice() || reduceMotion || !('IntersectionObserver' in window)) {
+    revealItems.forEach(function (el) { el.classList.add('is-visible'); });
+  } else {
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         entry.target.classList.add('is-visible');
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -28px 0px' });
+    }, { threshold: 0.01, rootMargin: '0px 0px 140px 0px' });
 
     revealItems.forEach(function (el, idx) {
       if (el.closest('.hero')) {
-        el.style.transitionDelay = Math.min(idx * 65, 280) + 'ms';
+        el.style.transitionDelay = Math.min(idx * 45, 180) + 'ms';
       }
       observer.observe(el);
     });
-  } else {
-    revealItems.forEach(function (el) { el.classList.add('is-visible'); });
   }
 
   var scrollTicking = false;
@@ -395,9 +411,16 @@
     if (window.innerWidth > 720 && body.classList.contains('show-menu')) {
       setMenuOpen(false);
     }
+    cacheLayoutMetrics();
+    lastActiveLink = null;
     if (!navHovered) syncNav();
   });
 
-  window.addEventListener('load', syncNav);
+  window.addEventListener('load', function () {
+    cacheLayoutMetrics();
+    lastActiveLink = null;
+    syncNav();
+  });
+  cacheLayoutMetrics();
   syncNav();
 })();
