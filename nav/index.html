@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>导航 · 望云川</title>
+  <meta name="description" content="望云川极简导航页：快速聚合搜索、常用站点、AI 专区与热门资讯。">
+  <meta name="apple-mobile-web-app-title" content="望云川导航">
+  <meta name="theme-color" id="theme-color" content="#060A13">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="bookmark" href="/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    // 提前解析昼夜主题，避免首屏闪烁（与主站共用 heo-theme-mode）
+    (function () {
+      var mode = 'auto';
+      try { mode = localStorage.getItem('heo-theme-mode') || 'auto'; } catch (e) { }
+      var hour = new Date().getHours();
+      var auto = (hour >= 7 && hour < 19) ? 'light' : 'dark';
+      var resolved = (mode === 'light' || mode === 'dark') ? mode : auto;
+      document.documentElement.setAttribute('data-theme', resolved);
+      document.documentElement.setAttribute('data-theme-mode', mode);
+      var meta = document.getElementById('theme-color');
+      if (meta) meta.setAttribute('content', resolved === 'dark' ? '#060A13' : '#F3F6FB');
+    })();
+  </script>
+  <link rel="stylesheet" href="/nav/nav.css">
+  <script defer src="https://log.667667.xyz/script.js" data-website-id="e53335ba-a5c6-449e-9ad8-1050b20810d2"></script>
+</head>
+
+<body>
+  <!-- 背景光晕与点阵 -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+    <div class="ambient-vignette"></div>
+  </div>
+
+  <!-- 极简悬浮顶栏 -->
+  <header class="topbar">
+    <div class="topbar-shell">
+      <a href="/" class="brand" title="返回望云川主页">
+        <img src="/favicon.svg" alt="望云川" class="brand-logo">
+        <span class="brand-name">望云川</span>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <span class="brand-tag">NAV</span>
+      </a>
+
+      <div class="topbar-right">
+        <div class="clock-chip" aria-label="当前日期">
+          <span class="clock-dot" aria-hidden="true"></span>
+          <span class="clock-date" id="clock-date">--/--</span>
+        </div>
+
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换昼夜主题">
+          <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+            <path d="M12 3.4a8.6 8.6 0 0 0 0 17.2z" fill="currentColor"></path>
+          </svg>
+          <span class="theme-label" id="theme-label">夜</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="nav-main">
+    <!-- 栏目一：搜索 -->
+    <section class="search-section reveal" aria-label="搜索引擎">
+      <div class="hero-clock-wrap">
+        <div class="hero-time" id="hero-time">--:--</div>
+        <p class="hero-sub" id="hero-sub">READY TO EXPLORE</p>
+      </div>
+
+      <div class="engine-bar" role="tablist" aria-label="选择搜索引擎">
+        <span class="engine-indicator" id="engine-indicator" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="engine-btn is-active"
+          role="tab"
+          aria-selected="true"
+          data-engine="bing"
+          id="engine-bing"
+        >
+          <svg class="engine-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5.5 3.5v14.8l4.2 2.4 8.8-5.1v-4.3l-6.1-2.1 1.4 3.4-4.1 2.2V5.8L5.5 3.5z" fill="#008373"/>
+            <path d="M9.7 14.8l4.1-2.2 4.7-1.3v4.3l-8.8 5.1-4.2-2.4 4.2-3.5z" fill="#26D0CE"/>
+          </svg>
+          <span>必应</span>
+        </button>
+
+        <button
+          type="button"
+          class="engine-btn"
+          role="tab"
+          aria-selected="false"
+          data-engine="google"
+          id="engine-google"
+        >
+          <svg class="engine-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21.6 12.23c0-.71-.06-1.4-.18-2.05H12v3.87h5.38a4.6 4.6 0 0 1-2 3.02v2.5h3.23c1.89-1.74 2.99-4.3 2.99-7.34z" fill="#4285F4"/>
+            <path d="M12 22c2.7 0 4.96-.9 6.61-2.43l-3.23-2.5c-.9.6-2.04.96-3.38.96-2.6 0-4.8-1.76-5.59-4.12H3.07v2.58A10 10 0 0 0 12 22z" fill="#34A853"/>
+            <path d="M6.41 13.91A6.01 6.01 0 0 1 6.1 12c0-.66.11-1.31.31-1.91V7.51H3.07A10 10 0 0 0 2 12c0 1.61.39 3.14 1.07 4.49l3.34-2.58z" fill="#FBBC05"/>
+            <path d="M12 5.97c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 2.99 14.7 2 12 2a10 10 0 0 0-8.93 5.51l3.34 2.58C7.2 7.73 9.4 5.97 12 5.97z" fill="#EA4335"/>
+          </svg>
+          <span>谷歌</span>
+        </button>
+      </div>
+
+      <form
+        class="search-form"
+        id="search-form"
+        action="https://www.bing.com/search"
+        method="get"
+        target="_blank"
+        autocomplete="off"
+      >
+        <div class="search-glow" aria-hidden="true"></div>
+        <div class="search-box">
+          <span class="search-lead-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+              <path d="M16.5 16.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </span>
+
+          <input
+            type="search"
+            name="q"
+            id="search-input"
+            class="search-input"
+            placeholder="在 必应 中搜索任何内容..."
+            aria-label="搜索关键词"
+            enterkeyhint="search"
+            autofocus
+          >
+
+          <button type="button" class="search-clear" id="search-clear" aria-label="清空输入" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+            </svg>
+          </button>
+
+          <kbd class="search-kbd" id="search-kbd" title="按 / 聚焦搜索">/</kbd>
+
+          <button type="submit" class="search-submit" aria-label="开始搜索">
+            <span>搜索</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3.5 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <div class="search-tips" aria-hidden="true">
+        <span><kbd>/</kbd> 聚焦</span>
+        <span class="tip-dot">·</span>
+        <span><kbd>Tab</kbd> 切换引擎</span>
+        <span class="tip-dot">·</span>
+        <span><kbd>Enter</kbd> 新标签页打开</span>
+      </div>
+    </section>
+
+    <!-- 栏目二：常用 -->
+    <section class="nav-group reveal" aria-labelledby="group-common">
+      <div class="group-header">
+        <div class="group-title-wrap">
+          <span class="group-index">01</span>
+          <h2 class="group-title" id="group-common">常用</h2>
+        </div>
+        <span class="group-line" aria-hidden="true"></span>
+        <span class="group-count">4</span>
+      </div>
+
+      <div class="card-grid grid-4" data-spotlight-group>
+        <!-- QQ邮箱 -->
+        <a class="nav-card" href="https://mail.qq.com/" target="_blank" rel="noopener noreferrer" style="--brand: #1E90FF;">
+          <div class="card-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <rect x="3" y="7" width="30" height="22" rx="6" fill="url(#qqmail-bg)"/>
+              <path d="M5.5 10.5 18 19.5l12.5-9" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="28.5" cy="24.5" r="4.5" fill="#FBBF24"/>
+              <defs>
+                <linearGradient id="qqmail-bg" x1="3" y1="7" x2="33" y2="29" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38BDF8"/>
+                  <stop offset="1" stop-color="#2563EB"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">QQ邮箱</span>
+            <span class="card-domain">mail.qq.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <!-- YouTube -->
+        <a class="nav-card" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" style="--brand: #FF0033;">
+          <div class="card-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <rect x="3" y="7.5" width="30" height="21" rx="6.5" fill="#FF0033"/>
+              <path d="M15 13.5 23.5 18 15 22.5v-9z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">YouTube</span>
+            <span class="card-domain">youtube.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <!-- B站 -->
+        <a class="nav-card" href="https://www.bilibili.com/" target="_blank" rel="noopener noreferrer" style="--brand: #FB7299;">
+          <div class="card-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <path d="M12.2 6.8 15.6 10.2M23.8 6.8 20.4 10.2" stroke="#FB7299" stroke-width="2.4" stroke-linecap="round"/>
+              <rect x="5" y="10.2" width="26" height="19.3" rx="5.5" fill="none" stroke="#FB7299" stroke-width="2.5"/>
+              <rect x="11.5" y="16.5" width="2.8" height="5.2" rx="1.4" fill="#FB7299"/>
+              <rect x="21.7" y="16.5" width="2.8" height="5.2" rx="1.4" fill="#FB7299"/>
+              <path d="M15.4 24.4c1.3 1.1 3.9 1.1 5.2 0" fill="none" stroke="#FB7299" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">B站</span>
+            <span class="card-domain">bilibili.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <!-- Gmail -->
+        <a class="nav-card" href="https://mail.google.com/" target="_blank" rel="noopener noreferrer" style="--brand: #EA4335;">
+          <div class="card-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <path d="M6.5 27.5V14.8l11.5 8.4 11.5-8.4v12.7c0 1.1-.9 2-2 2h-3V19.6L18 24.4l-6.5-4.8v9.9h-3c-1.1 0-2-.9-2-2z" fill="#4285F4" opacity="0"/>
+              <path d="M5 12.2v14.3a2.5 2.5 0 0 0 2.5 2.5H11V17.4L5 12.2z" fill="#4285F4"/>
+              <path d="M31 12.2v14.3a2.5 2.5 0 0 1-2.5 2.5H25V17.4l6-5.2z" fill="#34A853"/>
+              <path d="M25 17.4V9.5l4.2-3.2A2.2 2.2 0 0 1 32.8 8v4.2L25 17.4z" fill="#FBBC04"/>
+              <path d="M11 17.4V9.5l7 5.3 7-5.3v7.9l-7 5.3-7-5.3z" fill="#EA4335"/>
+              <path d="M3.2 8a2.2 2.2 0 0 1 3.6-1.7L11 9.5v7.9L3.2 12.2V8z" fill="#C5221F"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">Gmail</span>
+            <span class="card-domain">mail.google.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 栏目三：AI 专区 -->
+    <section class="nav-group reveal" aria-labelledby="group-ai">
+      <div class="group-header">
+        <div class="group-title-wrap">
+          <span class="group-index">02</span>
+          <h2 class="group-title" id="group-ai">AI 专区</h2>
+        </div>
+        <span class="group-line" aria-hidden="true"></span>
+        <span class="group-count">7</span>
+      </div>
+
+      <div class="card-grid grid-4" data-spotlight-group>
+        <!-- 豆包 -->
+        <a class="nav-card" href="https://www.doubao.com/" target="_blank" rel="noopener noreferrer" style="--brand: #3B82F6;">
+          <div class="card-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="14" fill="url(#doubao-bg)"/>
+              <circle cx="13.5" cy="16.5" r="2.2" fill="#FFFFFF"/>
+              <circle cx="22.5" cy="16.5" r="2.2" fill="#FFFFFF"/>
+              <path d="M14 22c1.4 1.6 6.6 1.6 8 0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M25.5 7.5l1.2 2.6 2.6 1.2-2.6 1.2-1.2 2.6-1.2-2.6-2.6-1.2 2.6-1.2z" fill="#93C5FD"/>
+              <defs>
+                <linearGradient id="doubao-bg" x1="5" y1="5" x2="31" y2="31" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#60A5FA"/>
+                  <stop offset="1" stop-color="#4F46E5"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">豆包</span>
+            <span class="card-domain">doubao.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <!-- DeepSeek -->
+        <a class="nav-card" href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer" style="--brand: #4D6BFE;">
+          <div class="card-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <path d="M29.8 14.5c-1.8-4.5-6.6-7.3-11.8-6.9-5.8.5-10.3 5-10.8 10.7-.5 5.4 3.4 10.1 8.8 10.7 4.7.5 9.1-1.9 11.4-6 .5-.9-.2-2-1.2-1.9-1.8.2-3.4-.2-4.6-1.2 2.4-.5 4.9-2.2 6.5-4.3.7-.9 1.9-.6 1.7-1.1z" fill="url(#ds-grad)"/>
+              <circle cx="14.5" cy="16" r="1.8" fill="#FFFFFF"/>
+              <path d="M6 12.2c2.2-1.6 4.4-1.4 5.8-.2-1.2 1.7-2.6 3.1-4.8 3.6-.8.2-1.6-.6-1.4-1.4.1-.7.2-1.5.4-2z" fill="#93C5FD"/>
+              <defs>
+                <linearGradient id="ds-grad" x1="7" y1="8" x2="30" y2="29" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#60A5FA"/>
+                  <stop offset="1" stop-color="#4D6BFE"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">DeepSeek</span>
+            <span class="card-domain">chat.deepseek.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <!-- Gemini -->
+        <a class="nav-card" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" style="--brand: #6B8AFA;">
+          <div class="card-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <path d="M18 3.5C18 11.8 11.8 18 3.5 18 11.8 18 18 24.2 18 32.5 18 24.2 24.2 18 32.5 18 24.2 18 18 11.8 18 3.5Z" fill="url(#gemini-grad)"/>
+              <defs>
+                <linearGradient id="gemini-grad" x1="5" y1="5" x2="31" y2="31" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#4285F4"/>
+                  <stop offset="0.52" stop-color="#9B72CB"/>
+                  <stop offset="1" stop-color="#D96570"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">Gemini</span>
+            <span class="card-domain">gemini.google.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <!-- OpenAI -->
+        <a class="nav-card" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" style="--brand: #10A37F;">
+          <div class="card-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <g fill="none" stroke="#10A37F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6.5a5.5 5.5 0 0 1 5.2 3.7l4.1 2.4a5.5 5.5 0 0 1 2 7.5 5.5 5.5 0 0 1-.8 6.8 5.5 5.5 0 0 1-7.5 2l-3 1.7a5.5 5.5 0 0 1-8.2-4.8v-4.7"/>
+                <path d="M18 29.5a5.5 5.5 0 0 1-5.2-3.7l-4.1-2.4a5.5 5.5 0 0 1-2-7.5 5.5 5.5 0 0 1 .8-6.8 5.5 5.5 0 0 1 7.5-2l3-1.7a5.5 5.5 0 0 1 8.2 4.8v4.7"/>
+                <polygon points="18,12.8 22.5,15.4 22.5,20.6 18,23.2 13.5,20.6 13.5,15.4"/>
+              </g>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">OpenAI</span>
+            <span class="card-domain">chatgpt.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <!-- Grok -->
+        <a class="nav-card" href="https://grok.com/" target="_blank" rel="noopener noreferrer" style="--brand: #94A3B8;">
+          <div class="card-icon icon-mono">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="11.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="56 18" stroke-linecap="round"/>
+              <path d="M12.5 24.5 25.5 9.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="25.5" cy="9.5" r="2" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">Grok</span>
+            <span class="card-domain">grok.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <!-- 阿里云 -->
+        <a class="nav-card" href="https://www.aliyun.com/" target="_blank" rel="noopener noreferrer" style="--brand: #FF6A00;">
+          <div class="card-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <path d="M11.5 10.5H8a4.5 4.5 0 0 0-4.5 4.5v6A4.5 4.5 0 0 0 8 25.5h3.5" fill="none" stroke="#FF6A00" stroke-width="3" stroke-linecap="round"/>
+              <path d="M24.5 10.5H28a4.5 4.5 0 0 1 4.5 4.5v6a4.5 4.5 0 0 1-4.5 4.5h-3.5" fill="none" stroke="#FF6A00" stroke-width="3" stroke-linecap="round"/>
+              <path d="M12.5 18h11" stroke="#FF6A00" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">阿里云</span>
+            <span class="card-domain">aliyun.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <!-- 腾讯云 -->
+        <a class="nav-card" href="https://cloud.tencent.com/" target="_blank" rel="noopener noreferrer" style="--brand: #006EFF;">
+          <div class="card-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <path d="M10.5 26.5h15.2a5.8 5.8 0 0 0 .8-11.5A8.2 8.2 0 0 0 10.8 13a6.5 6.5 0 0 0-.3 13.5z" fill="url(#txcloud-grad)"/>
+              <path d="M14.5 21.5l3.6-5.2 3.2 3.4 2.4-2.8" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="txcloud-grad" x1="5" y1="10" x2="31" y2="27" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38BDF8"/>
+                  <stop offset="1" stop-color="#006EFF"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">腾讯云</span>
+            <span class="card-domain">cloud.tencent.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 栏目四：资讯 -->
+    <section class="nav-group reveal" aria-labelledby="group-news">
+      <div class="group-header">
+        <div class="group-title-wrap">
+          <span class="group-index">03</span>
+          <h2 class="group-title" id="group-news">资讯</h2>
+        </div>
+        <span class="group-line" aria-hidden="true"></span>
+        <span class="group-count">3</span>
+      </div>
+
+      <div class="card-grid grid-3" data-spotlight-group>
+        <!-- 抖音 -->
+        <a class="nav-card" href="https://www.douyin.com/" target="_blank" rel="noopener noreferrer" style="--brand: #FE2C55;">
+          <div class="card-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <path d="M22.2 6.8v14.1a5.4 5.4 0 1 1-4.5-5.3v3.3a2.2 2.2 0 1 0 1.4 2V6.8h3.1c.6 2.8 2.6 4.8 5.4 5.3v3.2a8.5 8.5 0 0 1-5.4-2.1" fill="none" stroke="#25F4EE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(-1.2 -1)"/>
+              <path d="M22.2 6.8v14.1a5.4 5.4 0 1 1-4.5-5.3v3.3a2.2 2.2 0 1 0 1.4 2V6.8h3.1c.6 2.8 2.6 4.8 5.4 5.3v3.2a8.5 8.5 0 0 1-5.4-2.1" fill="none" stroke="#FE2C55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(1 0.8)"/>
+              <path d="M22.2 6.8v14.1a5.4 5.4 0 1 1-4.5-5.3v3.3a2.2 2.2 0 1 0 1.4 2V6.8h3.1c.6 2.8 2.6 4.8 5.4 5.3v3.2a8.5 8.5 0 0 1-5.4-2.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">抖音</span>
+            <span class="card-domain">douyin.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <!-- 小红书 -->
+        <a class="nav-card" href="https://www.xiaohongshu.com/" target="_blank" rel="noopener noreferrer" style="--brand: #FF2442;">
+          <div class="card-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <rect x="4" y="5" width="28" height="26" rx="7.5" fill="#FF2442"/>
+              <text x="18" y="22.3" text-anchor="middle" fill="#FFFFFF" font-family="Inter, PingFang SC, sans-serif" font-size="11.5" font-weight="800" letter-spacing="0.4">RED</text>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">小红书</span>
+            <span class="card-domain">xiaohongshu.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <!-- 雪球 -->
+        <a class="nav-card" href="https://xueqiu.com/" target="_blank" rel="noopener noreferrer" style="--brand: #1C7EFF;">
+          <div class="card-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="13.5" fill="url(#xq-grad)"/>
+              <path d="M10.5 22.5l4.8-5.2 3.8 3 6.4-7.3" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M21.2 13h4.3v4.3" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="xq-grad" x1="6" y1="6" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38BDF8"/>
+                  <stop offset="1" stop-color="#1D4ED8"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-title">雪球</span>
+            <span class="card-domain">xueqiu.com</span>
+          </div>
+          <span class="card-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="nav-footer">
+    <a href="/" class="footer-home">← 返回望云川主页</a>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <span class="footer-mono">667667.XYZ / NAV</span>
+  </footer>
+
+  <script src="/nav/nav.js"></script>
+</body>
+
+</html>
